@@ -434,6 +434,30 @@ export default function OrderDetailScreen() {
             </View>
           </View>
         </View>
+        <TouchableOpacity
+          style={styles.receiptButton}
+          onPress={() => router.push(`/receipt/${order.id}`)}
+        >
+          <Ionicons
+            name="receipt-outline"
+            size={18}
+            color={SemanticColors.primaryAction}
+          />
+          <Text style={styles.receiptButtonText}>Voir le reçu</Text>
+        </TouchableOpacity>
+        {order.payment_method === "orange_money" &&
+          order.payment_status !== "paid" && (
+            <TouchableOpacity
+              style={styles.payButton}
+              onPress={() =>
+                router.push(
+                  `/payment/mobile-money?orderId=${order.id}&total=${order.total_gnf}`,
+                )
+              }
+            >
+              <Text style={styles.payButtonText}>Payer en ligne</Text>
+            </TouchableOpacity>
+          )}
       </View>
 
       {/* Price Breakdown */}
@@ -722,6 +746,35 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.badge,
   },
   paymentStatusText: { fontSize: FontSize.xs, fontWeight: FontWeight.semibold },
+  receiptButton: {
+    marginTop: Spacing.md,
+    height: 44,
+    borderRadius: BorderRadius.button,
+    borderWidth: 1,
+    borderColor: SemanticColors.secondaryActionBorder,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: Spacing.sm,
+  },
+  receiptButtonText: {
+    fontSize: FontSize.base,
+    fontWeight: FontWeight.semibold,
+    color: SemanticColors.primaryAction,
+  },
+  payButton: {
+    marginTop: Spacing.sm,
+    height: 44,
+    borderRadius: BorderRadius.button,
+    backgroundColor: SemanticColors.primaryAction,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  payButtonText: {
+    fontSize: FontSize.base,
+    fontWeight: FontWeight.semibold,
+    color: SemanticColors.buttonTextOnPrimary,
+  },
   priceBreakdown: {
     backgroundColor: SemanticColors.cardBackground,
     borderRadius: BorderRadius.card,

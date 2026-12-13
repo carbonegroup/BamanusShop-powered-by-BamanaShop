@@ -8,10 +8,52 @@ import { create } from "zustand";
 import { createSupabaseClient } from "@/utils/supabase";
 import { Profile, UserRole, PhoneE164 } from "@bamanashop/contracts";
 import ReactNativeBiometrics from "react-native-biometrics";
+import {
+  resolveProfileRpcPayload,
+  type ProfileUpdateInput,
+} from "@/store/profilePayload";
 
 const biometrics = new ReactNativeBiometrics({ allowDeviceCredentials: true });
 
 const supabase = createSupabaseClient();
+
+interface LoadedIdentity {
+  profile: Profile | null;
+  roles: UserRole[];
+  biometricEnabled: boolean;
+}
+
+async function loadIdentity(userId: string): Promise<LoadedIdentity> {
+  const [profileResult, rolesResult, preferencesResult] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+    supabase
+      .from("role_memberships")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("status", "approved"),
+    supabase
+      .from("user_preferences")
+      .select("biometric_enabled")
+      .eq("user_id", userId)
+      .maybeSingle(),
+  ]);
+
+  if (profileResult.error) throw profileResult.error;
+  if (rolesResult.error) throw rolesResult.error;
+  if (preferencesResult.error) {
+    // Preferences are optional: older environments may not have the table yet.
+    console.warn(
+      "[Auth] user preferences unavailable:",
+      preferencesResult.error.message,
+    );
+  }
+
+  return {
+    profile: (profileResult.data as Profile | null) ?? null,
+    roles: (rolesResult.data?.map((row) => row.role) ?? []) as UserRole[],
+    biometricEnabled: preferencesResult.data?.biometric_enabled ?? false,
+  };
+}
 
 interface AuthState {
   user: { id: string; phone?: string } | null;
@@ -27,7 +69,7 @@ interface AuthState {
     code: string,
   ) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
-  updateProfile: (profile: Partial<Profile>) => Promise<void>;
+  updateProfile: (profile: ProfileUpdateInput) => Promise<void>;
   enableBiometric: () => Promise<void>;
   disableBiometric: () => Promise<void>;
   authenticateWithBiometric: () => Promise<boolean>;
@@ -50,32 +92,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (session?.user) {
         const phone = session.user.phone || session.user.user_metadata?.phone;
         set({ user: { id: session.user.id, phone } });
-
-        // Fetch profile and roles
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", session.user.id)
-          .single();
-
-        const { data: roles } = await supabase
-          .from("role_memberships")
-          .select("role")
-          .eq("user_id", session.user.id)
-          .eq("status", "approved");
-
-        // Check biometric preference
-        const { data: biometricData } = await supabase
-          .from("user_preferences")
-          .select("biometric_enabled")
-          .eq("user_id", session.user.id)
-          .single();
-
-        set({
-          profile: profile as Profile,
-          roles: (roles?.map((r) => r.role) ?? []) as UserRole[],
-          biometricEnabled: biometricData?.biometric_enabled ?? false,
-        });
+        set(await loadIdentity(session.user.id));
       }
     } catch (error) {
       console.error("[Auth] initAuth error:", error);
@@ -114,35 +131,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (data.user) {
         const userPhone = data.user.phone || data.user.user_metadata?.phone;
         set({ user: { id: data.user.id, phone: userPhone } });
-
-        // Fetch profile
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", data.user.id)
-          .single();
-
-        const { data: roles } = await supabase
-          .from("role_memberships")
-          .select("role")
-          .eq("user_id", data.user.id)
-          .eq("status", "approved");
-
-        // Check if profile needs completion
-        if (!profile || !profile.full_name) {
-          // Profile incomplete - will be handled in onboarding
-          set({
-            profile: profile as Profile,
-            roles: (roles?.map((r) => r.role) ?? []) as UserRole[],
-            biometricEnabled: false,
-          });
-        } else {
-          set({
-            profile: profile as Profile,
-            roles: (roles?.map((r) => r.role) ?? []) as UserRole[],
-            biometricEnabled: false,
-          });
-        }
+        set(await loadIdentity(data.user.id));
       }
 
       return { error: null };
@@ -158,20 +147,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ user: null, profile: null, roles: [], biometricEnabled: false });
   },
 
-  updateProfile: async (updates: Partial<Profile>) => {
-    const { user } = get();
-    if (!user) return;
+  updateProfile: async (updates: ProfileUpdateInput) => {
+    const { user, profile } = get();
+    if (!user) throw new Error("Utilisateur non authentifié.");
 
-    const { data, error } = await supabase
-      .from("profiles")
-      .update(updates)
-      .eq("id", user.id)
-      .select()
-      .single();
+    const payload = resolveProfileRpcPayload(updates, profile);
+    const { data, error } = await supabase.rpc(
+      "upsert_my_customer_profile",
+      payload,
+    );
+    if (error) throw new Error(error.message);
 
-    if (!error && data) {
-      set({ profile: data as Profile });
-    }
+    const identity = await loadIdentity(user.id);
+    set({
+      profile: (data as unknown as Profile | null) ?? identity.profile,
+      roles: identity.roles,
+      biometricEnabled: identity.biometricEnabled,
+    });
   },
 
   enableBiometric: async () => {
@@ -195,10 +187,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       throw new Error("Biometric activation was cancelled");
     }
 
-    const { error } = await supabase.from("user_preferences").upsert({
-      user_id: user.id,
-      biometric_enabled: true,
-    });
+    const { error } = await supabase.from("user_preferences").upsert(
+      {
+        user_id: user.id,
+        biometric_enabled: true,
+      },
+      { onConflict: "user_id" },
+    );
     if (error) throw error;
 
     set({ biometricEnabled: true });
@@ -208,10 +203,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const { user } = get();
     if (!user) return;
 
-    await supabase.from("user_preferences").upsert({
-      user_id: user.id,
-      biometric_enabled: false,
-    });
+    await supabase.from("user_preferences").upsert(
+      {
+        user_id: user.id,
+        biometric_enabled: false,
+      },
+      { onConflict: "user_id" },
+    );
 
     set({ biometricEnabled: false });
   },

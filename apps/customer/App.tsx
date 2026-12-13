@@ -23,6 +23,9 @@ import CategoryDetailScreen from "./app/(tabs)/categories/[slug]";
 import ProductDetailScreen from "./app/product/[id]";
 import StoreDetailScreen from "./app/store/[id]";
 import OrderDetailScreen from "./app/orders/[id]";
+import MobileMoneyPaymentScreen from "./app/payment/mobile-money";
+import ReceiptDetailScreen from "./app/receipt/[id]";
+import ReceiptScanScreen from "./app/receipt/scan";
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
@@ -107,6 +110,16 @@ function AppNavigator() {
         <Stack.Screen name="ProductDetail" component={ProductDetailScreen} />
         <Stack.Screen name="StoreDetail" component={StoreDetailScreen} />
         <Stack.Screen name="OrderDetail" component={OrderDetailScreen} />
+        <Stack.Screen
+          name="MobileMoneyPayment"
+          component={MobileMoneyPaymentScreen}
+        />
+        <Stack.Screen name="ReceiptDetail" component={ReceiptDetailScreen} />
+        <Stack.Screen
+          name="ReceiptScan"
+          component={ReceiptScanScreen}
+          options={{ presentation: "modal" }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

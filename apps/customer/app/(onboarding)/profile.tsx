@@ -85,8 +85,12 @@ export default function ProfileSetupScreen() {
 
       // Mark onboarding complete
       router.replace("/(tabs)");
-    } catch {
-      setError("Erreur lors de la sauvegarde");
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Erreur lors de la sauvegarde",
+      );
     } finally {
       setSaving(false);
     }
