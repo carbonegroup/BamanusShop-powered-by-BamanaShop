@@ -84,3 +84,16 @@ export const createSupabaseClient = (): SupabaseClient => {
     },
   });
 };
+
+/**
+ * Client partagé : plusieurs instances sur le même stockage Keychain
+ * provoqueraient des rafraîchissements de session concurrents.
+ */
+let sharedClient: SupabaseClient | null = null;
+
+export const getSupabaseClient = (): SupabaseClient => {
+  if (!sharedClient) {
+    sharedClient = createSupabaseClient();
+  }
+  return sharedClient;
+};

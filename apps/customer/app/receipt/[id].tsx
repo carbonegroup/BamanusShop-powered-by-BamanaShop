@@ -252,7 +252,8 @@ export default function ReceiptDetailScreen() {
         <View
           style={[
             styles.paymentBadge,
-            receipt.payment_status === "paid"
+            receipt.payment_status === "paid" ||
+            receipt.payment_status === "cash_collected"
               ? styles.paymentBadgePaid
               : receipt.payment_status === "failed"
                 ? styles.paymentBadgeFailed
@@ -262,7 +263,8 @@ export default function ReceiptDetailScreen() {
           <Text
             style={[
               styles.paymentBadgeText,
-              receipt.payment_status === "paid"
+              receipt.payment_status === "paid" ||
+              receipt.payment_status === "cash_collected"
                 ? { color: SemanticColors.success }
                 : receipt.payment_status === "failed"
                   ? { color: SemanticColors.error }
@@ -272,6 +274,14 @@ export default function ReceiptDetailScreen() {
             {paymentStatusLabel(receipt.payment_status)}
           </Text>
         </View>
+
+        {receipt.payment_method === "cod" ? (
+          <Text style={styles.cashNotice}>
+            {receipt.payment_status === "cash_collected"
+              ? "Le livreur a encaissé le montant à la livraison. Ce reçu fait foi."
+              : "Ce reçu est émis dès la commande. Le paiement sera encaissé par le livreur à la réception, puis le reçu passera à « Encaissé » après confirmation serveur."}
+          </Text>
+        ) : null}
 
         {receipt.paid_at ? (
           <Text style={styles.paidAt}>
@@ -478,6 +488,12 @@ const styles = StyleSheet.create({
   paidAt: {
     marginTop: Spacing.sm,
     fontSize: FontSize.sm,
+    color: SemanticColors.textSecondary,
+  },
+  cashNotice: {
+    marginTop: Spacing.sm,
+    fontSize: FontSize.sm,
+    lineHeight: 18,
     color: SemanticColors.textSecondary,
   },
   legal: {
