@@ -741,6 +741,12 @@ export type Database = {
           paid_at: string | null;
           failed_at: string | null;
           failure_reason: string | null;
+          payer_phone: string | null;
+          receipt_code: string | null;
+          idempotency_key: string | null;
+          provider_status: string | null;
+          initiated_at: string | null;
+          expires_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -756,6 +762,12 @@ export type Database = {
           paid_at?: string | null;
           failed_at?: string | null;
           failure_reason?: string | null;
+          payer_phone?: string | null;
+          receipt_code?: string | null;
+          idempotency_key?: string | null;
+          provider_status?: string | null;
+          initiated_at?: string | null;
+          expires_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -771,6 +783,12 @@ export type Database = {
           paid_at?: string | null;
           failed_at?: string | null;
           failure_reason?: string | null;
+          payer_phone?: string | null;
+          receipt_code?: string | null;
+          idempotency_key?: string | null;
+          provider_status?: string | null;
+          initiated_at?: string | null;
+          expires_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -1462,6 +1480,56 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      upsert_my_customer_profile: {
+        Args: {
+          p_full_name: string;
+          p_preferred_language?: string;
+          p_avatar_url?: string | null;
+        };
+        Returns: Json;
+      };
+      place_order: {
+        Args: {
+          p_store_id: string;
+          p_delivery_address_id: string;
+          p_payment_method: string;
+          p_items: Json;
+          p_idempotency_key?: string | null;
+        };
+        Returns: Array<{
+          o_order_id: string;
+          o_payment_id: string;
+          o_receipt_code: string | null;
+          o_payment_status: string;
+          o_total_gnf: number;
+        }>;
+      };
+      prepare_mobile_payment: {
+        Args: {
+          p_order_id: string;
+          p_payer_phone: string;
+        };
+        Returns: Array<{
+          o_payment_id: string;
+          o_status: string;
+          o_amount_gnf: number;
+          o_receipt_code: string | null;
+          o_external_reference: string | null;
+          o_expires_at: string | null;
+        }>;
+      };
+      get_order_receipt: {
+        Args: {
+          p_order_id: string;
+        };
+        Returns: Json;
+      };
+      verify_receipt_code: {
+        Args: {
+          p_code: string;
+        };
+        Returns: Json;
+      };
       create_order: {
         Args: {
           p_customer_id: string;

@@ -16,6 +16,10 @@ type CustomerRootParamList = {
   ProductDetail: { id: string } | undefined;
   StoreDetail: { id: string } | undefined;
   OrderDetail: { id: string } | undefined;
+  MobileMoneyPayment:
+    { orderId: string; total?: string; phone?: string } | undefined;
+  ReceiptDetail: { id: string } | undefined;
+  ReceiptScan: Record<string, unknown> | undefined;
 };
 
 export const navigationRef =
@@ -29,33 +33,50 @@ type RouteTarget = {
 function resolveTarget(
   href: string | { pathname: string; params?: Record<string, unknown> },
 ): RouteTarget {
-  const pathname = typeof href === "string" ? href : href.pathname;
+  const rawPathname = typeof href === "string" ? href : href.pathname;
+  const [pathname, queryString = ""] = rawPathname.split("?");
+  const query: Record<string, string> = {};
+  new URLSearchParams(queryString).forEach((value, key) => {
+    query[key] = value;
+  });
   const supplied = typeof href === "string" ? {} : (href.params ?? {});
   const path = pathname.replace(/^\/+|\/+$/g, "");
 
   if (path.includes("categories/")) {
     const slug = decodeURIComponent(path.split("categories/")[1].split("/")[0]);
-    return { name: "CategoryDetail", params: { ...supplied, slug } };
+    return { name: "CategoryDetail", params: { ...query, ...supplied, slug } };
   }
   if (path.startsWith("product/"))
     return {
       name: "ProductDetail",
-      params: { ...supplied, id: path.split("/")[1] },
+      params: { ...query, ...supplied, id: path.split("/")[1] },
     };
   if (path.startsWith("store/"))
     return {
       name: "StoreDetail",
-      params: { ...supplied, id: path.split("/")[1] },
+      params: { ...query, ...supplied, id: path.split("/")[1] },
+    };
+  if (path === "payment/mobile-money")
+    return {
+      name: "MobileMoneyPayment",
+      params: { ...query, ...supplied },
+    };
+  if (path === "receipt/scan")
+    return { name: "ReceiptScan", params: { ...query, ...supplied } };
+  if (path.startsWith("receipt/"))
+    return {
+      name: "ReceiptDetail",
+      params: { ...query, ...supplied, id: path.split("/")[1] },
     };
   if (path.startsWith("orders/"))
     return {
       name: "OrderDetail",
-      params: { ...supplied, id: path.split("/")[1] },
+      params: { ...query, ...supplied, id: path.split("/")[1] },
     };
   if (path.includes("(auth)") || path === "login" || path === "register")
-    return { name: "Login", params: supplied };
+    return { name: "Login", params: { ...query, ...supplied } };
   if (path.includes("(onboarding)"))
-    return { name: "ProfileSetup", params: supplied };
+    return { name: "ProfileSetup", params: { ...query, ...supplied } };
 
   const tab = path.includes("cart")
     ? "Cart"
@@ -66,7 +87,10 @@ function resolveTarget(
         : path.includes("categories")
           ? "Categories"
           : "Home";
-  return { name: "CustomerTabs", params: { ...supplied, screen: tab } };
+  return {
+    name: "CustomerTabs",
+    params: { ...query, ...supplied, screen: tab },
+  };
 }
 
 export function useRouter() {

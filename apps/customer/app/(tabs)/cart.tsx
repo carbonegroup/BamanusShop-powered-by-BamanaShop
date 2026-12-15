@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -17,14 +17,15 @@ import { useAuthStore } from "@/store/authStore";
 import { useCartStore } from "@/store/cartStore";
 import {
   fetchAddresses,
-  createOrder,
+  placeOrder,
   fetchDeliveryPartners,
   fetchCommissionRules,
   fetchStore,
 } from "@/api";
 import { isSupabaseConfigured } from "@/utils/supabase";
 import { calculateOrderTotals } from "@bamanashop/domain";
-import { GnfAmount, PaymentMethod, PhoneE164 } from "@bamanashop/contracts";
+import { GnfAmount, PaymentMethod } from "@bamanashop/contracts";
+import { createIdempotencyKey } from "@/features/payments/mobileMoney";
 import { formatGnf } from "@bamanashop/domain";
 import { SemanticColors } from "@/constants/colors";
 import { BorderRadius, Spacing, FontSize, FontWeight } from "@/constants/theme";
@@ -60,12 +61,16 @@ export default function CartScreen() {
   const deliveryCommune =
     addresses.find((address) => address.id === selectedAddressId)?.commune ??
     "Matam";
+  // Clé stable tant que le panier ne change pas : un nouvel essai après une
+  // coupure réseau renvoie la même commande au lieu d'en créer une seconde.
+  const checkoutKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     loadAddresses();
   }, []);
 
   useEffect(() => {
+    checkoutKeyRef.current = null;
     if (items.length > 0) {
       calculateTotals();
     } else {
@@ -113,13 +118,8 @@ export default function CartScreen() {
       // Use the first (cheapest) active partner for MVP
       const partner = partners[0];
 
-      // Estimate distance - for MVP use store commune vs delivery commune
-      // In a real app this would use geolocation/routing
-      const address = addresses.find((a) => a.id === selectedAddressId);
-      const sameCommune =
-        address?.commune?.toLowerCase() === store.commune?.toLowerCase();
-      const distanceKm = sameCommune ? 0 : 5;
-
+      // Barème de base uniquement : c'est exactement ce que `place_order`
+      // facture côté serveur tant que la distance réelle n'est pas connue.
       const result = await calculateOrderTotals({
         items: items.map((i) => ({
           unitPrice: i.product.price_gnf,
@@ -127,7 +127,7 @@ export default function CartScreen() {
         })),
         store,
         partner,
-        distanceKm,
+        distanceKm: 0,
         paymentMethod,
         commissionRules,
         categoryId: items[0].product.category_id,
@@ -169,38 +169,33 @@ export default function CartScreen() {
 
       const address = addresses.find((a) => a.id === selectedAddressId);
       if (!address) throw new Error("Adresse de livraison introuvable");
-      if (!totals) throw new Error("Totaux de commande indisponibles");
 
-      const order = await createOrder({
-        customerId: user.id,
+      const idempotencyKey =
+        checkoutKeyRef.current ??
+        createIdempotencyKey(`${user.id}${items[0].product.store_id}`);
+      checkoutKeyRef.current = idempotencyKey;
+
+      const order = await placeOrder({
         storeId: items[0].product.store_id,
+        deliveryAddressId: selectedAddressId,
+        paymentMethod,
         items: items.map((i) => ({
           productId: i.product.id,
           quantity: i.quantity,
-          unitPrice: i.product.price_gnf,
         })),
-        deliveryAddressId: selectedAddressId,
-        deliveryAddressSnapshot: {
-          commune: address.commune,
-          quartier: address.quartier,
-          landmark: address.landmark ?? null,
-          street_details: address.street_details ?? null,
-          phone: address.phone as PhoneE164,
-          instructions: address.instructions ?? null,
-        },
-        paymentMethod,
-        subtotal: totals.subtotal,
-        deliveryFee: totals.deliveryFee,
-        paymentFee: totals.paymentFee,
-        total: totals.total,
-        commissionRateBps: 1000,
-        commission: totals.commission,
-        courierCost: totals.courierCost,
-        sellerPayable: totals.sellerPayable,
+        idempotencyKey,
       });
 
+      checkoutKeyRef.current = null;
       clearCart();
-      router.push(`/orders/${order.id}`);
+
+      if (paymentMethod === "orange_money") {
+        router.push(
+          `/payment/mobile-money?orderId=${order.orderId}&total=${order.totalGnf}&phone=${encodeURIComponent(address.phone)}`,
+        );
+      } else {
+        router.push(`/receipt/${order.orderId}`);
+      }
     } catch (error) {
       Alert.alert(
         "Erreur",
@@ -371,7 +366,7 @@ export default function CartScreen() {
             <View>
               <Text style={styles.paymentOptionLabel}>Orange Money</Text>
               <Text style={styles.paymentOptionDesc}>
-                Paiement mobile (bientôt disponible)
+                Paiement mobile sécurisé
               </Text>
             </View>
           </View>
@@ -417,6 +412,10 @@ export default function CartScreen() {
               {formatGnf(totals.total)}
             </Text>
           </View>
+          <Text style={styles.summaryNote}>
+            Estimation. Le serveur recalcule le total définitif avant de créer
+            la commande.
+          </Text>
         </View>
       )}
 
@@ -653,6 +652,12 @@ const styles = StyleSheet.create({
     fontSize: FontSize.xl,
     fontWeight: FontWeight.bold,
     color: SemanticColors.primaryAction,
+  },
+  summaryNote: {
+    marginTop: Spacing.sm,
+    fontSize: FontSize.xs,
+    lineHeight: 16,
+    color: SemanticColors.textTertiary,
   },
   checkoutButton: {
     margin: Spacing.md,

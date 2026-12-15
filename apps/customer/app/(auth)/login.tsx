@@ -250,7 +250,7 @@ export default function LoginScreen() {
 
             <Text style={styles.resendText}>
               {countdown > 0 ? (
-                `Renvoyer dans {countdown}s`
+                `Renvoyer dans ${countdown}s`
               ) : (
                 <TouchableOpacity onPress={handleResend}>
                   <Text style={styles.resendLink}>Renvoyer le code</Text>

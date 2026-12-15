@@ -2,3 +2,12 @@ project_id = "bamanashop"
 
 [db]
 major_version = 17
+
+[functions.initiate-payment]
+verify_jwt = true
+
+[functions.payment-webhook]
+verify_jwt = false
+
+[functions.decode-receipt]
+verify_jwt = true

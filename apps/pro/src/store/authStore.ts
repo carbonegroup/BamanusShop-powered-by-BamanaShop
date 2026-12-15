@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { createSupabaseClient } from "@/utils/supabase";
+import { getSupabaseClient } from "@/utils/supabase";
 import {
   Profile,
   UserRole,
@@ -32,7 +32,7 @@ interface AuthState {
   fetchProfiles: () => Promise<void>;
 }
 
-const supabase = createSupabaseClient();
+const supabase = getSupabaseClient();
 
 const initialRoleStatuses: Record<UserRole, RoleStatus | null> = {
   customer: null,

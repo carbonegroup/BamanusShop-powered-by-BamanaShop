@@ -35,6 +35,11 @@ const menuItems = [
     route: "/(tabs)/profile/payment",
   },
   {
+    label: "Scanner un reçu",
+    icon: "qr-code",
+    route: "/receipt/scan",
+  },
+  {
     label: "Notifications",
     icon: "notifications",
     route: "/(tabs)/profile/notifications",
@@ -139,7 +144,7 @@ export default function ProfileScreen() {
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.registerButton}
-          onPress={() => router.push("/(auth)/register")}
+          onPress={() => router.push("/(auth)/login")}
         >
           <Text style={styles.registerButtonText}>Créer un compte</Text>
         </TouchableOpacity>

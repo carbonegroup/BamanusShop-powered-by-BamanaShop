@@ -25,6 +25,7 @@
     "@react-navigation/native-stack": "6.9.26",
     "@supabase/supabase-js": "^2.45.0",
     "nativewind": "^4.0.0",
+    "qrcode": "1.5.4",
     "react": "18.2.0",
     "react-native": "0.74.5",
     "react-native-biometrics": "3.0.1",
@@ -42,9 +43,11 @@
   "devDependencies": {
     "@babel/core": "^7.24.0",
     "@babel/plugin-transform-react-jsx": "7.29.7",
-    "@react-native/babel-preset": "0.74.87",
     "@react-native-community/cli": "13.6.9",
     "@react-native-community/cli-platform-android": "13.6.9",
+    "@react-native/babel-preset": "0.74.87",
+    "@react-native/codegen": "0.74.87",
+    "@react-native/gradle-plugin": "0.74.87",
     "@react-native/metro-config": "0.74.87",
     "@types/react": "~18.2.0",
     "eslint": "^9.0.0",
@@ -52,8 +55,6 @@
     "prettier": "^3.3.0",
     "tailwindcss": "^3.4.0",
     "typescript": "~5.3.3",
-    "vitest": "^2.0.0",
-    "@react-native/codegen": "0.74.87",
-    "@react-native/gradle-plugin": "0.74.87"
+    "vitest": "^2.0.0"
   }
 }

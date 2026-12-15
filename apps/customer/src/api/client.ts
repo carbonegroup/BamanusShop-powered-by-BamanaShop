@@ -698,76 +698,69 @@ export async function fetchOrder(id: string): Promise<Order | null> {
   return data ? mapOrder(data) : null;
 }
 
-export async function createOrder(params: {
-  customerId: string;
-  storeId: string;
-  items: Array<{ productId: string; quantity: number; unitPrice: number }>;
-  deliveryAddressId: string;
-  deliveryAddressSnapshot: Order["delivery_address_snapshot"];
-  paymentMethod: PaymentMethod;
-  subtotal: number;
-  deliveryFee: number;
-  paymentFee: number;
-  total: number;
-  commissionRateBps: number;
-  commission: number;
-  courierCost: number;
-  sellerPayable: number;
-}): Promise<Order> {
-  if (isMockMode)
-    return {
-      id: "mock-order" as Uuid,
-      customer_id: "mock-user" as Uuid,
-      store_id: params.storeId as Uuid,
-      status: "pending",
-      subtotal_gnf: params.subtotal as GnfAmount,
-      delivery_fee_gnf: params.deliveryFee as GnfAmount,
-      payment_fee_gnf: params.paymentFee as GnfAmount,
-      total_gnf: params.total as GnfAmount,
-      commission_rate_bps: params.commissionRateBps,
-      commission_gnf: params.commission as GnfAmount,
-      courier_cost_gnf: params.courierCost as GnfAmount,
-      seller_payable_gnf: params.sellerPayable as GnfAmount,
-      payment_method: params.paymentMethod,
-      payment_status: "pending",
-      delivery_status: "unassigned",
-      delivery_address_id: params.deliveryAddressId as Uuid,
-      delivery_address_snapshot: {
-        commune: "",
-        quartier: "",
-        phone: "+224620000000" as PhoneE164,
-      },
-      created_at: new Date().toISOString() as IsoDateTime,
-      updated_at: new Date().toISOString() as IsoDateTime,
-    };
+export interface PlacedOrderResult {
+  orderId: string;
+  paymentId: string;
+  receiptCode: string | null;
+  paymentStatus: PaymentStatus;
+  totalGnf: number;
+}
 
-  const { data, error } = await (
-    await from("orders")
-  )
-    .insert({
-      customer_id: params.customerId as Uuid,
-      store_id: params.storeId as Uuid,
-      status: "pending",
-      subtotal_gnf: params.subtotal as GnfAmount,
-      delivery_fee_gnf: params.deliveryFee as GnfAmount,
-      payment_fee_gnf: params.paymentFee as GnfAmount,
-      total_gnf: params.total as GnfAmount,
-      commission_rate_bps: params.commissionRateBps,
-      commission_gnf: params.commission as GnfAmount,
-      courier_cost_gnf: params.courierCost as GnfAmount,
-      seller_payable_gnf: params.sellerPayable as GnfAmount,
-      payment_method: params.paymentMethod,
-      payment_status: "pending",
-      delivery_address_id: params.deliveryAddressId as Uuid,
-      delivery_address_snapshot: params.deliveryAddressSnapshot,
-      created_at: new Date().toISOString() as IsoDateTime,
-      updated_at: new Date().toISOString() as IsoDateTime,
-    })
-    .select()
-    .single();
+function firstRpcRow<T>(data: unknown): T | undefined {
+  if (Array.isArray(data)) return data[0] as T | undefined;
+  if (data && typeof data === "object") return data as T;
+  return undefined;
+}
+
+/**
+ * Crée la commande côté serveur. Les prix, frais, commission et montants sont
+ * calculés en base à partir des produits : le client ne peut pas les imposer.
+ */
+export async function placeOrder(params: {
+  storeId: string;
+  deliveryAddressId: string;
+  paymentMethod: PaymentMethod;
+  items: Array<{ productId: string; quantity: number }>;
+  idempotencyKey: string;
+}): Promise<PlacedOrderResult> {
+  if (isMockMode) {
+    throw new Error(
+      "Backend non configuré : aucune commande ne peut être créée.",
+    );
+  }
+
+  const { data, error } = await supabase.rpc("place_order", {
+    p_store_id: params.storeId,
+    p_delivery_address_id: params.deliveryAddressId,
+    p_payment_method: params.paymentMethod,
+    p_items: params.items.map((item) => ({
+      product_id: item.productId,
+      quantity: item.quantity,
+    })),
+    p_idempotency_key: params.idempotencyKey,
+  });
+
   if (error) throw error;
-  if (!data) throw new Error("Order creation returned no row");
-  return mapOrder(data);
+
+  const row = firstRpcRow<{
+    o_order_id: string;
+    o_payment_id: string;
+    o_receipt_code: string | null;
+    o_payment_status: string;
+    o_total_gnf: number;
+  }>(data);
+
+  if (!row?.o_order_id) {
+    throw new Error("Le serveur n'a pas confirmé la création de la commande.");
+  }
+
+  return {
+    orderId: row.o_order_id,
+    paymentId: row.o_payment_id,
+    receiptCode: row.o_receipt_code,
+    paymentStatus: row.o_payment_status as PaymentStatus,
+    totalGnf: Number(row.o_total_gnf),
+  };
 }
 
 export async function cancelOrder(
@@ -864,32 +857,85 @@ export async function subscribeToDeliveryJob(
 // Payments
 // ============================================================================
 
-export async function initiatePayment(params: {
+export interface MobilePaymentInitiation {
+  /** false = prestataire non activé/configuré : aucun débit effectué. */
+  configured: boolean;
+  paymentId: string;
+  status: PaymentStatus;
+  amountGnf: number;
+  receiptCode: string | null;
+  paymentUrl: string | null;
+  message?: string;
+}
+
+async function readFunctionError(error: unknown): Promise<string> {
+  const context = (error as { context?: Response } | null)?.context;
+  if (context && typeof context.clone === "function") {
+    try {
+      const body = (await context.clone().json()) as {
+        message?: unknown;
+        error?: unknown;
+      };
+      if (typeof body.message === "string" && body.message.length > 0) {
+        return body.message;
+      }
+    } catch {
+      // Corps non JSON : on retombe sur le message générique.
+    }
+  }
+  if (error instanceof Error && error.message.length > 0) {
+    return error.message;
+  }
+  return "Service de paiement indisponible";
+}
+
+/**
+ * Demande l'ouverture d'un paiement mobile. Le serveur seul décide du statut ;
+ * un retour d'écran ou une redirection ne vaut jamais confirmation.
+ */
+export async function initiateMobilePayment(params: {
   orderId: string;
-  method: PaymentMethod;
-  amount: number;
   phone: string;
-}): Promise<{ paymentId: string; actionUrl?: string }> {
-  if (isMockMode) return { paymentId: "mock-payment", actionUrl: undefined };
+}): Promise<MobilePaymentInitiation> {
+  if (isMockMode) {
+    throw new Error(
+      "Backend non configuré : le paiement mobile est indisponible.",
+    );
+  }
 
   const { data, error } = await supabase.functions.invoke("initiate-payment", {
     body: params,
   });
 
-  if (error) throw error;
-  return data;
+  if (error) throw new Error(await readFunctionError(error));
+
+  const payload = data as Partial<MobilePaymentInitiation> | null;
+  if (!payload || typeof payload.paymentId !== "string") {
+    throw new Error("Réponse de paiement invalide.");
+  }
+
+  return {
+    configured: payload.configured === true,
+    paymentId: payload.paymentId,
+    status: (payload.status as PaymentStatus) ?? "requires_action",
+    amountGnf: Number(payload.amountGnf ?? 0),
+    receiptCode: payload.receiptCode ?? null,
+    paymentUrl: payload.paymentUrl ?? null,
+    message: payload.message,
+  };
 }
 
 export async function checkPaymentStatus(paymentId: string): Promise<{
   status: PaymentStatus;
   paidAt?: string;
+  reference?: string | null;
 }> {
-  if (isMockMode) return { status: "pending" };
+  if (isMockMode) throw new Error("Backend non configuré.");
 
   const { data, error } = await (
     await from("payments")
   )
-    .select("status, paid_at")
+    .select("status, paid_at, external_reference")
     .eq("id", paymentId)
     .single();
 
@@ -897,7 +943,104 @@ export async function checkPaymentStatus(paymentId: string): Promise<{
   return {
     status: data.status as PaymentStatus,
     paidAt: data.paid_at ?? undefined,
+    reference: data.external_reference ?? null,
   };
+}
+
+// ============================================================================
+// Receipts
+// ============================================================================
+
+export interface ReceiptLine {
+  product_id: string;
+  name: string;
+  sku: string | null;
+  unit_price_gnf: number;
+  quantity: number;
+  line_total_gnf: number;
+}
+
+export interface OrderReceipt {
+  version: number;
+  order_id: string;
+  order_status: OrderStatus;
+  payment_method: PaymentMethod;
+  payment_status: PaymentStatus;
+  subtotal_gnf: number;
+  delivery_fee_gnf: number;
+  payment_fee_gnf: number;
+  total_gnf: number;
+  created_at: string;
+  delivery_address: {
+    commune?: string;
+    quartier?: string;
+    phone?: string;
+  } | null;
+  store: {
+    id: string;
+    name: string;
+    phone: string;
+    commune: string;
+  } | null;
+  items: ReceiptLine[];
+  receipt_code: string | null;
+  receipt_issued_at: string | null;
+  paid_at: string | null;
+  provider_reference: string | null;
+  provider_status: string | null;
+}
+
+function readReceiptPayload(data: unknown): OrderReceipt {
+  const payload = data as { receipt?: unknown } | null;
+  const receipt = payload?.receipt;
+
+  if (!receipt || typeof receipt !== "object") {
+    throw new Error("Reçu indisponible.");
+  }
+
+  return receipt as OrderReceipt;
+}
+
+export async function fetchOrderReceipt(
+  orderId: string,
+): Promise<OrderReceipt> {
+  if (isMockMode) throw new Error("Backend non configuré.");
+
+  const { data, error } = await supabase.rpc("get_order_receipt", {
+    p_order_id: orderId,
+  });
+
+  if (error) throw error;
+  return readReceiptPayload(data);
+}
+
+export async function verifyReceiptCode(code: string): Promise<OrderReceipt> {
+  if (isMockMode) throw new Error("Backend non configuré.");
+
+  const { data, error } = await supabase.rpc("verify_receipt_code", {
+    p_code: code,
+  });
+
+  if (error) throw error;
+  return readReceiptPayload(data);
+}
+
+/**
+ * Décode une photo de reçu côté serveur (Edge Function). Le reçu renvoyé est
+ * déjà filtré par les droits de l'utilisateur.
+ */
+export async function decodeReceiptPhoto(params: {
+  imageBase64: string;
+  mimeType: string;
+}): Promise<OrderReceipt> {
+  if (isMockMode) throw new Error("Backend non configuré.");
+
+  const { data, error } = await supabase.functions.invoke("decode-receipt", {
+    body: params,
+  });
+
+  if (error) throw new Error(await readFunctionError(error));
+  return readReceiptPayload(data);
 }
 
 // ============================================================================
