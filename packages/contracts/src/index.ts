@@ -166,7 +166,7 @@ export const RoleMembership = z.object({
   status: RoleStatus,
   approved_by: Uuid.nullable().optional(),
   approved_at: IsoDateTime.nullable().optional(),
-  metadata: z.record(z.unknown()).default({}),
+  metadata: z.record(z.string(), z.unknown()).default({}),
   created_at: IsoDateTime,
   updated_at: IsoDateTime,
 });
@@ -185,7 +185,7 @@ export const SellerProfile = z.object({
   user_id: Uuid,
   business_name: z.string().min(1).max(200),
   business_activities: z.array(SellerBusinessActivity).default([]),
-  business_details: z.record(z.unknown()).default({}),
+  business_details: z.record(z.string(), z.unknown()).default({}),
   business_registration_number: z.string().max(100).nullable().optional(),
   tax_id: z.string().max(100).nullable().optional(),
   bank_account_name: z.string().max(200).nullable().optional(),
@@ -261,7 +261,7 @@ export const Store = z.object({
   landmark: z.string().max(200).nullable().optional(),
   phone: PhoneE164,
   email: z.string().email().nullable().optional(),
-  opening_hours: z.record(z.string()).default({}),
+  opening_hours: z.record(z.string(), z.string()).default({}),
   status: StoreStatus,
   commission_rate_bps: z.number().int().min(0).max(10000).default(1000), // basis points, default 10%
   created_at: IsoDateTime,
@@ -403,7 +403,7 @@ export const Payment = z.object({
   amount_gnf: GnfAmount,
   currency: z.literal("GNF"),
   external_reference: z.string().max(200).nullable().optional(),
-  provider_response: z.record(z.unknown()).nullable().optional(),
+  provider_response: z.record(z.string(), z.unknown()).nullable().optional(),
   paid_at: IsoDateTime.nullable().optional(),
   failed_at: IsoDateTime.nullable().optional(),
   failure_reason: z.string().max(500).nullable().optional(),
@@ -417,7 +417,7 @@ export const PaymentEvent = z.object({
   payment_id: Uuid,
   event_type: z.string().max(100),
   provider_event_id: z.string().max(200),
-  payload: z.record(z.unknown()),
+  payload: z.record(z.string(), z.unknown()),
   processed: z.boolean().default(false),
   processed_at: IsoDateTime.nullable().optional(),
   error: z.string().max(1000).nullable().optional(),
@@ -619,8 +619,8 @@ export const AuditLog = z.object({
   action: z.string().max(100),
   entity_type: z.string().max(50),
   entity_id: Uuid,
-  old_values: z.record(z.unknown()).nullable().optional(),
-  new_values: z.record(z.unknown()).nullable().optional(),
+  old_values: z.record(z.string(), z.unknown()).nullable().optional(),
+  new_values: z.record(z.string(), z.unknown()).nullable().optional(),
   ip_address: z.string().max(45).nullable().optional(),
   user_agent: z.string().max(500).nullable().optional(),
   created_at: IsoDateTime,
@@ -649,7 +649,7 @@ export const PaginatedResponse = <T extends z.ZodTypeAny>(itemSchema: T) =>
 export const ApiError = z.object({
   code: z.string().max(50),
   message: z.string().max(500),
-  details: z.record(z.unknown()).nullable().optional(),
+  details: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 export type ApiError = z.infer<typeof ApiError>;
 
