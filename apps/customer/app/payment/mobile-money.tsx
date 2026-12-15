@@ -20,21 +20,13 @@ import {
   type MobilePaymentInitiation,
 } from "@/api";
 import { formatGnf } from "@bamanashop/domain";
-import {
-  GnfAmount,
-  type PaymentStatus,
-} from "@bamanashop/contracts";
+import { GnfAmount, type PaymentStatus } from "@bamanashop/contracts";
 import {
   maskPhone,
   normalizeGuineaPhone,
 } from "@/features/payments/mobileMoney";
 import { SemanticColors } from "@/constants/colors";
-import {
-  BorderRadius,
-  FontSize,
-  FontWeight,
-  Spacing,
-} from "@/constants/theme";
+import { BorderRadius, FontSize, FontWeight, Spacing } from "@/constants/theme";
 
 const POLL_INTERVAL_MS = 6_000;
 const POLL_MAX_MS = 5 * 60_000;
@@ -63,8 +55,9 @@ export default function MobileMoneyPaymentScreen() {
   const [phone, setPhone] = useState(
     typeof params.phone === "string" ? params.phone : "",
   );
-  const [initiation, setInitiation] =
-    useState<MobilePaymentInitiation | null>(null);
+  const [initiation, setInitiation] = useState<MobilePaymentInitiation | null>(
+    null,
+  );
   const [status, setStatus] = useState<PaymentStatus>("pending");
   const [reference, setReference] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -212,9 +205,7 @@ export default function MobileMoneyPaymentScreen() {
 
       <View style={styles.amountCard}>
         <Text style={styles.amountLabel}>Montant à payer</Text>
-        <Text style={styles.amountValue}>
-          {formatGnf(amount as GnfAmount)}
-        </Text>
+        <Text style={styles.amountValue}>{formatGnf(amount as GnfAmount)}</Text>
         {initiation?.receiptCode ? (
           <Text style={styles.receiptCode}>{initiation.receiptCode}</Text>
         ) : null}
@@ -334,9 +325,7 @@ export default function MobileMoneyPaymentScreen() {
                   : "Aucun statut n'est confirmé sans validation du serveur."}
               </Text>
               {initiation.configured ? (
-                <Text style={styles.statusPhone}>
-                  {maskPhone(phone)}
-                </Text>
+                <Text style={styles.statusPhone}>{maskPhone(phone)}</Text>
               ) : null}
               {displayStatus === "paid" && reference ? (
                 <Text style={styles.statusReference}>
@@ -380,7 +369,10 @@ export default function MobileMoneyPaymentScreen() {
 
           {displayStatus !== "paid" ? (
             <TouchableOpacity
-              style={[styles.primaryButton, refreshing && styles.buttonDisabled]}
+              style={[
+                styles.primaryButton,
+                refreshing && styles.buttonDisabled,
+              ]}
               onPress={() => void refreshStatus(initiation.paymentId)}
               disabled={refreshing}
             >
@@ -393,7 +385,10 @@ export default function MobileMoneyPaymentScreen() {
               )}
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity style={styles.primaryButton} onPress={goToReceipt}>
+            <TouchableOpacity
+              style={styles.primaryButton}
+              onPress={goToReceipt}
+            >
               <Text style={styles.primaryButtonText}>Voir le reçu</Text>
             </TouchableOpacity>
           )}

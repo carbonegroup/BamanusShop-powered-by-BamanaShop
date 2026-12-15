@@ -30,12 +30,7 @@ import {
   paymentStatusLabel,
 } from "@/features/receipts/display";
 import { SemanticColors } from "@/constants/colors";
-import {
-  BorderRadius,
-  FontSize,
-  FontWeight,
-  Spacing,
-} from "@/constants/theme";
+import { BorderRadius, FontSize, FontWeight, Spacing } from "@/constants/theme";
 
 /** Limite alignée sur l'Edge Function decode-receipt (8 Mo de base64). */
 const MAX_BASE64_LENGTH = 8_000_000;

@@ -87,9 +87,7 @@ export default function ProfileSetupScreen() {
       router.replace("/(tabs)");
     } catch (error) {
       setError(
-        error instanceof Error
-          ? error.message
-          : "Erreur lors de la sauvegarde",
+        error instanceof Error ? error.message : "Erreur lors de la sauvegarde",
       );
     } finally {
       setSaving(false);

@@ -3,11 +3,11 @@
 Ces fonctions ne sont **pas déployées** par cette modification. Elles sont
 versionnées pour que le parcours paiement/reçu ait un contrat serveur réel.
 
-| Fonction | Rôle | JWT |
-|---|---|---|
+| Fonction           | Rôle                                                                                         | JWT    |
+| ------------------ | -------------------------------------------------------------------------------------------- | ------ |
 | `initiate-payment` | met le paiement en attente via `prepare_mobile_payment`, puis appelle Orange Money si activé | requis |
-| `payment-webhook` | vérifie la signature/token du callback, puis `confirm_payment` (idempotent) | non |
-| `decode-receipt` | décode une photo de QR de reçu côté serveur et vérifie le code | requis |
+| `payment-webhook`  | vérifie la signature/token du callback, puis `confirm_payment` (idempotent)                  | non    |
+| `decode-receipt`   | décode une photo de QR de reçu côté serveur et vérifie le code                               | requis |
 
 ## Variables d'environnement
 

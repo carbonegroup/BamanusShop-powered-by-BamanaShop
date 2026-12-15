@@ -903,10 +903,9 @@ export async function initiateMobilePayment(params: {
     );
   }
 
-  const { data, error } = await supabase.functions.invoke(
-    "initiate-payment",
-    { body: params },
-  );
+  const { data, error } = await supabase.functions.invoke("initiate-payment", {
+    body: params,
+  });
 
   if (error) throw new Error(await readFunctionError(error));
 
@@ -1002,7 +1001,9 @@ function readReceiptPayload(data: unknown): OrderReceipt {
   return receipt as OrderReceipt;
 }
 
-export async function fetchOrderReceipt(orderId: string): Promise<OrderReceipt> {
+export async function fetchOrderReceipt(
+  orderId: string,
+): Promise<OrderReceipt> {
   if (isMockMode) throw new Error("Backend non configuré.");
 
   const { data, error } = await supabase.rpc("get_order_receipt", {
@@ -1013,9 +1014,7 @@ export async function fetchOrderReceipt(orderId: string): Promise<OrderReceipt> 
   return readReceiptPayload(data);
 }
 
-export async function verifyReceiptCode(
-  code: string,
-): Promise<OrderReceipt> {
+export async function verifyReceiptCode(code: string): Promise<OrderReceipt> {
   if (isMockMode) throw new Error("Backend non configuré.");
 
   const { data, error } = await supabase.rpc("verify_receipt_code", {
@@ -1036,10 +1035,9 @@ export async function decodeReceiptPhoto(params: {
 }): Promise<OrderReceipt> {
   if (isMockMode) throw new Error("Backend non configuré.");
 
-  const { data, error } = await supabase.functions.invoke(
-    "decode-receipt",
-    { body: params },
-  );
+  const { data, error } = await supabase.functions.invoke("decode-receipt", {
+    body: params,
+  });
 
   if (error) throw new Error(await readFunctionError(error));
   return readReceiptPayload(data);

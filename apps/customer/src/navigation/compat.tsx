@@ -17,8 +17,7 @@ type CustomerRootParamList = {
   StoreDetail: { id: string } | undefined;
   OrderDetail: { id: string } | undefined;
   MobileMoneyPayment:
-    | { orderId: string; total?: string; phone?: string }
-    | undefined;
+    { orderId: string; total?: string; phone?: string } | undefined;
   ReceiptDetail: { id: string } | undefined;
   ReceiptScan: Record<string, unknown> | undefined;
 };
@@ -40,8 +39,7 @@ function resolveTarget(
   new URLSearchParams(queryString).forEach((value, key) => {
     query[key] = value;
   });
-  const supplied =
-    typeof href === "string" ? {} : (href.params ?? {});
+  const supplied = typeof href === "string" ? {} : (href.params ?? {});
   const path = pathname.replace(/^\/+|\/+$/g, "");
 
   if (path.includes("categories/")) {

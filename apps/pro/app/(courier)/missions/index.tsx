@@ -257,8 +257,8 @@ export default function CourierMissionsScreen() {
             <Ionicons name="bicycle-outline" size={28} color="#94A3B8" />
             <Text style={styles.emptyTitle}>Aucune mission assignée</Text>
             <Text style={styles.emptyBody}>
-              Les courses apparaissent ici dès qu'un administrateur vous
-              affecte une livraison. Tirez vers le bas pour actualiser.
+              Les courses apparaissent ici dès qu'un administrateur vous affecte
+              une livraison. Tirez vers le bas pour actualiser.
             </Text>
           </View>
         ) : null}

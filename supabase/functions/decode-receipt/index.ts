@@ -70,7 +70,10 @@ Deno.serve(async (request) => {
 
   let body: { imageBase64?: string; mimeType?: string };
   try {
-    body = (await request.json()) as { imageBase64?: string; mimeType?: string };
+    body = (await request.json()) as {
+      imageBase64?: string;
+      mimeType?: string;
+    };
   } catch {
     return json({ error: "invalid_json" }, 400);
   }
@@ -130,10 +133,7 @@ Deno.serve(async (request) => {
   });
 
   if (error) {
-    return json(
-      { error: "receipt_not_verified", message: error.message },
-      422,
-    );
+    return json({ error: "receipt_not_verified", message: error.message }, 422);
   }
 
   return json({ verified: true, qrPayload: qr.data, receipt: data });

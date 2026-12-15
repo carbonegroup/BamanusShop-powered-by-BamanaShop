@@ -12,7 +12,12 @@
  * Sans l'un des deux, la requête est rejetée.
  */
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { corsHeaders, json, methodNotAllowed, safeEqual } from "../_shared/http.ts";
+import {
+  corsHeaders,
+  json,
+  methodNotAllowed,
+  safeEqual,
+} from "../_shared/http.ts";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -76,7 +81,8 @@ Deno.serve(async (request) => {
     typeof payload.reference === "string" ? payload.reference : null;
   const notifToken =
     typeof payload.notif_token === "string" ? payload.notif_token : null;
-  const status = typeof payload.status === "string" ? payload.status.toUpperCase() : "";
+  const status =
+    typeof payload.status === "string" ? payload.status.toUpperCase() : "";
 
   if (!reference || !UUID_RE.test(reference)) {
     return json({ error: "invalid_reference" }, 400);
@@ -119,7 +125,10 @@ Deno.serve(async (request) => {
     return json({ error: "invalid_signature" }, 401);
   }
 
-  if (typeof payload.amount === "number" && payload.amount !== payment.amount_gnf) {
+  if (
+    typeof payload.amount === "number" &&
+    payload.amount !== payment.amount_gnf
+  ) {
     return json({ error: "amount_mismatch" }, 422);
   }
 

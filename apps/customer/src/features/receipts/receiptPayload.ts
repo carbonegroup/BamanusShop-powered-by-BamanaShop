@@ -47,10 +47,7 @@ export function buildReceiptQrPayload(params: {
 }): string | null {
   const code = normalizeReceiptCode(params.code);
   if (!code) return null;
-  if (
-    !Number.isSafeInteger(params.totalGnf) ||
-    params.totalGnf < 0
-  ) {
+  if (!Number.isSafeInteger(params.totalGnf) || params.totalGnf < 0) {
     return null;
   }
   return `${RECEIPT_QR_PREFIX}|${code}|${params.totalGnf}`;

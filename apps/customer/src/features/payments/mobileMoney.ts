@@ -54,8 +54,7 @@ export function createIdempotencyKey(
   now: number = Date.now(),
   random: number = Math.random(),
 ): string {
-  const safeSeed =
-    seed.replace(/[^a-zA-Z0-9]/g, "").slice(0, 12) || "anon";
+  const safeSeed = seed.replace(/[^a-zA-Z0-9]/g, "").slice(0, 12) || "anon";
   const suffix = Math.floor(random * 36 ** 6)
     .toString(36)
     .padStart(6, "0")

@@ -25,12 +25,7 @@ import {
 } from "@/features/receipts/display";
 import { ReceiptQr } from "@/features/receipts/ReceiptQr";
 import { SemanticColors } from "@/constants/colors";
-import {
-  BorderRadius,
-  FontSize,
-  FontWeight,
-  Spacing,
-} from "@/constants/theme";
+import { BorderRadius, FontSize, FontWeight, Spacing } from "@/constants/theme";
 
 export default function ReceiptDetailScreen() {
   const router = useRouter();
@@ -102,7 +97,10 @@ export default function ReceiptDetailScreen() {
         <Text style={styles.emptySubtitle}>
           {error ?? "Aucun reçu pour cette commande."}
         </Text>
-        <TouchableOpacity style={styles.primaryButton} onPress={() => void load()}>
+        <TouchableOpacity
+          style={styles.primaryButton}
+          onPress={() => void load()}
+        >
           <Text style={styles.primaryButtonText}>Réessayer</Text>
         </TouchableOpacity>
       </View>
@@ -118,10 +116,7 @@ export default function ReceiptDetailScreen() {
     receipt.payment_status !== "paid";
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-    >
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
@@ -238,7 +233,9 @@ export default function ReceiptDetailScreen() {
         <View style={styles.paymentRow}>
           <Ionicons
             name={
-              receipt.payment_method === "cod" ? "cash-outline" : "phone-portrait-outline"
+              receipt.payment_method === "cod"
+                ? "cash-outline"
+                : "phone-portrait-outline"
             }
             size={18}
             color={SemanticColors.primaryAction}
@@ -296,8 +293,8 @@ export default function ReceiptDetailScreen() {
         ) : null}
 
         <Text style={styles.legal}>
-          Ce reçu est vérifiable par son code. Toute modification du montant
-          ou du code est détectée par le serveur BamanaShop.
+          Ce reçu est vérifiable par son code. Toute modification du montant ou
+          du code est détectée par le serveur BamanaShop.
         </Text>
       </View>
 

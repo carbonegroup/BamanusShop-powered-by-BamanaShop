@@ -51,10 +51,7 @@ function addressField(address: unknown, key: keyof AddressLike): string | null {
 }
 
 /** Construit une mission affichable sans jamais inventer de données. */
-export function toCourierMission(
-  job: RawJob,
-  order: RawOrder,
-): CourierMission {
+export function toCourierMission(job: RawJob, order: RawOrder): CourierMission {
   return {
     jobId: job.id,
     orderId: job.order_id,
@@ -183,8 +180,7 @@ export async function confirmCashCollection(
     collectedGnf: Number(payload.collected_gnf ?? collectedGnf),
     paymentStatus: String(payload.payment_status ?? "cash_collected"),
     orderStatus: String(payload.order_status ?? "completed"),
-    reference:
-      typeof payload.reference === "string" ? payload.reference : null,
+    reference: typeof payload.reference === "string" ? payload.reference : null,
     alreadyConfirmed: payload.already_confirmed === true,
   };
 }

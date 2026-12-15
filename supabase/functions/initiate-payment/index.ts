@@ -78,7 +78,10 @@ Deno.serve(async (request) => {
   });
 
   if (error) {
-    return json({ error: "payment_prepare_failed", message: error.message }, 400);
+    return json(
+      { error: "payment_prepare_failed", message: error.message },
+      400,
+    );
   }
 
   const row = Array.isArray(data) ? data[0] : data;

@@ -60,8 +60,7 @@ export function collectionAmount(mission: CourierMission): number {
 }
 
 export type CollectionBlock =
-  | { allowed: true; amountGnf: number }
-  | { allowed: false; reason: string };
+  { allowed: true; amountGnf: number } | { allowed: false; reason: string };
 
 /**
  * Décide si le bouton d'encaissement doit être proposé, et pourquoi pas.
