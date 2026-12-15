@@ -100,7 +100,6 @@ const statusOptions = [
 ];
 
 export default function OrderDetailPage() {
-
   const formatAmount = (amount: number) =>
     amount.toLocaleString("fr-FR") + " GNF";
 
