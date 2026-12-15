@@ -34,7 +34,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --config.policies='{"minimumReleaseAge": "1d", "minimumReleaseAgeExceptions": ["vite@8.4.4"]}'
 
       - name: Build shared packages
         run: pnpm run build:packages
@@ -80,7 +80,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --config.policies='{"minimumReleaseAge": "1d", "minimumReleaseAgeExceptions": ["vite@8.4.4"]}'
 
       - name: Verify pinned Supabase CLI
         run: |
