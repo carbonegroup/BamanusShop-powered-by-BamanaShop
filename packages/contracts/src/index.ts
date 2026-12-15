@@ -714,8 +714,8 @@ export const MOCK_CATEGORIES: Category[] = [
 ];
 
 export const MOCK_STORE: Store = {
-  id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" as Uuid,
-  seller_id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb" as Uuid,
+  id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa" as Uuid,
+  seller_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" as Uuid,
   name: "Boutique Demo Conakry",
   slug: "boutique-demo-conakry",
   description: "Boutique de démonstration pour le développement",
@@ -736,9 +736,9 @@ export const MOCK_STORE: Store = {
 
 export const MOCK_PRODUCTS: Product[] = [
   {
-    id: "p1111111-1111-1111-1111-111111111111" as Uuid,
-    store_id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" as Uuid,
-    category_id: "11111111-1111-1111-1111-111111111111" as Uuid,
+    id: "11111111-1111-4111-8111-111111111111" as Uuid,
+    store_id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa" as Uuid,
+    category_id: "11111111-1111-4111-8111-111111111111" as Uuid,
     name: "Riz parfumé 5kg",
     slug: "riz-parfume-5kg",
     description: "Riz de qualité supérieure",
@@ -797,7 +797,7 @@ export const MOCK_CART_ITEMS = [
 ];
 
 export const MOCK_DELIVERY_PARTNER: DeliveryPartner = {
-  id: "dddddddd-dddd-dddd-dddd-dddddddddddd" as Uuid,
+  id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd" as Uuid,
   name: "Express Guinée",
   contact_phone: "+224620111111" as PhoneE164,
   contact_email: "ops@expressgn.gn",

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 const mockOrder = {
@@ -100,12 +99,7 @@ const statusOptions = [
   { value: "returned", label: "Retournée", allowedFrom: ["completed"] },
 ];
 
-export default function OrderDetailPage({
-  params,
-}: {
-  params: { id: string };
-}) {
-  const router = useRouter();
+export default function OrderDetailPage() {
 
   const formatAmount = (amount: number) =>
     amount.toLocaleString("fr-FR") + " GNF";
