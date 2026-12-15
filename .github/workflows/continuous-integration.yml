@@ -33,6 +33,8 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: Configure pnpm policies
+        run: pnpm config set minimumReleaseAge 0 --location project
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -79,6 +81,8 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: Configure pnpm policies
+        run: pnpm config set minimumReleaseAge 0 --location project
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 

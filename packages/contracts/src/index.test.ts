@@ -70,7 +70,8 @@ describe("Primitive Types", () => {
     expect(Uuid.safeParse("123e4567-e89b-12d3-a456-426614174000").success).toBe(
       true,
     );
-    expect(Uuid.safeParse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa").success).toBe(
+    // Valid UUID v4: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx
+    expect(Uuid.safeParse("aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa").success).toBe(
       true,
     );
   });
@@ -170,7 +171,7 @@ describe("Entity Schemas", () => {
 
   it("SellerProfile validates multiple business activities and details", () => {
     const sellerProfile = {
-      id: "55555555-5555-5555-5555-555555555555",
+      id: "55555555-5555-4555-8555-555555555555",
       user_id: "123e4567-e89b-12d3-a456-426614174000",
       business_name: "Boutique Aissata",
       business_activities: ["physical_store", "online_seller"],
@@ -195,7 +196,7 @@ describe("Entity Schemas", () => {
 
   it("SellerProfile defaults missing activity metadata", () => {
     const sellerProfile = {
-      id: "55555555-5555-5555-5555-555555555555",
+      id: "55555555-5555-4555-8555-555555555555",
       user_id: "123e4567-e89b-12d3-a456-426614174000",
       business_name: "Boutique Aissata",
       status: "pending",
@@ -213,8 +214,8 @@ describe("Entity Schemas", () => {
 
   it("Store validates correctly", () => {
     const store = {
-      id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-      seller_id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+      id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa",
+      seller_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
       name: "Boutique Test",
       slug: "boutique-test",
       description: null,
@@ -237,8 +238,8 @@ describe("Entity Schemas", () => {
 
   it("Store rejects invalid commission_rate_bps", () => {
     const store = {
-      id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-      seller_id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+      id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa",
+      seller_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
       name: "Boutique Test",
       slug: "boutique-test",
       address_line: "Route",
@@ -254,9 +255,9 @@ describe("Entity Schemas", () => {
 
   it("Product validates correctly", () => {
     const product = {
-      id: "11111111-1111-1111-1111-111111111111",
-      store_id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-      category_id: "11111111-1111-1111-1111-111111111111",
+      id: "11111111-1111-4111-8111-111111111111",
+      store_id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa",
+      category_id: "11111111-1111-4111-8111-111111111111",
       name: "Riz 5kg",
       slug: "riz-5kg",
       description: null,
@@ -280,8 +281,8 @@ describe("Entity Schemas", () => {
   it("Product rejects negative price", () => {
     const product = {
       id: "p1111111-1111-1111-1111-111111111111",
-      store_id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-      category_id: "11111111-1111-1111-1111-111111111111",
+      store_id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa",
+      category_id: "11111111-1111-4111-8111-111111111111",
       name: "Test",
       slug: "test",
       price_gnf: -100,
@@ -295,8 +296,8 @@ describe("Entity Schemas", () => {
   it("Order validates correctly", () => {
     const order = {
       id: "123e4567-e89b-12d3-a456-426614174000",
-      customer_id: "c1111111-1111-1111-1111-111111111111",
-      store_id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      customer_id: "c1111111-1111-4111-8111-111111111111",
+      store_id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa",
       status: "pending",
       subtotal_gnf: 50000,
       delivery_fee_gnf: 5000,
@@ -309,7 +310,7 @@ describe("Entity Schemas", () => {
       payment_method: "cod",
       payment_status: "pending",
       delivery_status: "unassigned",
-      delivery_address_id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      delivery_address_id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa",
       delivery_address_snapshot: {
         commune: "Matam",
         quartier: "Hamdallaye",

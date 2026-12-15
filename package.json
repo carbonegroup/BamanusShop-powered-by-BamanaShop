@@ -29,6 +29,12 @@
     "node": ">=20.0.0"
   },
   "packageManager": "pnpm@12.21.0",
+  "pnpm": {
+    "policies": {
+      "minimumReleaseAge": "1d",
+      "minimumReleaseAgeExceptions": ["vite@8.4.4"]
+    }
+  },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
