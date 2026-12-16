@@ -1,57 +1,92 @@
 # BamanaShop
 
-**BamanaShop** est une plateforme dédiée à la vente de produits culturels et artisanaux, avec un focus particulier sur la culture Bamana et d'autres traditions africaines. Notre mission est de proposer une sélection unique et authentique, afin que chaque visiteur puisse découvrir et apprécier les richesses culturelles de diverses communautés.
+**BamanaShop is a SaaS e-commerce master template.** Each client application is created by forking this master repository. The fork becomes an independent, standalone application for that specific client — not a shared multi-tenant runtime.
 
-## Structure du Projet
+The legacy HTML storefront (`index.html`, `politique.html`, `utilisation.html`) is a historical demo page deployed to GitHub Pages at `https://sudomarc.github.io/BamanaShop/`. It is preserved for attribution and reference but does not represent the current product architecture.
 
-### HTML
+## Product Architecture (Master Template)
 
-Le site est structuré autour de plusieurs sections :
+### Product Surfaces
+- **Storefront** (web): Customer-facing product discovery, cart, checkout, receipts
+- **Customer App** (mobile): Shopping, orders, payments, receipts, profile — React Native CLI
+- **Pro App** (mobile): Dual-role for sellers and couriers with distinct surfaces — React Native CLI
+- **Merchant Admin** (web): Store management, products, orders, fulfillment, finances — Next.js
+- **Platform Admin** (web): Internal BamanaShop operations, client onboarding, auditing — Next.js
 
-- **Accueil** : Introduction aux produits Bamana.
-- **Produits** : Affichage des produits disponibles, avec des images, descriptions et boutons pour l'achat.
-- **À propos** : Présentation de la mission de BamanaShop et de l'engagement pour la préservation des traditions culturelles.
-- **Contact** : Informations de contact, incluant des liens vers l'email, GitHub et Instagram.
-- **Pied de page** : Mentions légales, conditions d'utilisation, politique de confidentialité et avertissement sur le développement actuel du site.
+### Shared Packages
+- `packages/contracts` — Shared Zod schemas and TypeScript types
+- `packages/domain` — Shared business logic and calculations
 
-### Fichiers Importants
+### Backend Template
+- `supabase/` — Supabase template (PostgreSQL migrations, Edge Functions, RLS policies, tests)
 
-- **`index.html`** : La page principale où l'ensemble des éléments visuels sont organisés.
-- **`styles/style.css`** : Le fichier CSS qui contient la mise en forme de toutes les pages.
-- **Images** : Contenues dans `res/img/`, elles représentent les produits et les liens sociaux.
+### Legacy Storefront (Preserved for Attribution)
+- `index.html`, `politique.html`, `utilisation.html` — Historical demo pages
+- Deployed to GitHub Pages at `https://sudomarc.github.io/BamanaShop/`
+- Non-transactional demo; never implies functional checkout
 
-## Fonctionnalités
+## Fork-per-Client Model
 
-- **Navigation** : Un menu de navigation simple en haut de la page permet de naviguer entre les sections.
-- **Catalogue de Produits** : Les produits sont présentés avec des images, des descriptions et des boutons "Acheter" (non fonctionnels pour l’instant).
-- **Contact et Réseaux Sociaux** : Lien direct vers l'email, GitHub et Instagram de NovaCreations pour faciliter les échanges avec les visiteurs.
+Each client gets their own independent application by forking this master template:
 
-## Technologies Utilisées
+1. **Fork** this repository to a new private repository
+2. **Configure** client-specific settings (brand, colors, logos, bundle IDs, domains)
+3. **Provision** a dedicated Supabase project
+4. **Build** client-specific mobile apps and web deployments
+5. **Deploy** independently — no shared runtime or database
 
-- **Frontend** : HTML5 et CSS3
-- **Design Responsif** : L'interface est optimisée pour offrir une bonne expérience sur divers écrans grâce au responsive design.
+**Merchant experience and customer experience have equal priority.** Neither is a secondary surface; both must be production-grade.
 
-## Installation et Utilisation
+## Quick Start (Master Template Development)
 
-1. **Cloner le dépôt** :
+```bash
+# Install dependencies
+pnpm install
 
-   ```bash
-   git clone https://github.com/Patrrikcode2/Bamanashop.git
-   ```
+# Run quality checks
+pnpm run lint
+pnpm run format:check
+pnpm run typecheck
+pnpm run test
 
-2. **Accéder au répertoire du projet** :
+# Build shared packages
+pnpm run build:packages
 
-   ```bash
-   cd Bamanashop
-   ```
+# Start Supabase locally
+pnpm supabase:start
 
-3. **Lancer le site** : Ouvrez `index.html` dans un navigateur pour voir le site en local.
+# Run individual apps
+pnpm --filter=@bamanashop/admin dev       # Platform Admin
+pnpm --filter=@bamanashop/merchant-admin dev  # Merchant Admin (when available)
+pnpm --filter=@bamanashop/customer dev    # Customer mobile app
+pnpm --filter=@bamanashop/pro dev         # Pro mobile app
+```
 
-## Remarques
+## Legacy Storefront
 
-Ce site est en phase de développement, et aucune transaction réelle n'est encore possible. Ce projet est actuellement une vitrine pour démontrer le concept et le design de la plateforme BamanaShop.
+The legacy HTML storefront (`index.html`, `politique.html`, `utilisation.html`) is a historical demo page created by **NovaCreations**. It is deployed to GitHub Pages at `https://sudomarc.github.io/BamanaShop/`.
 
-## Auteurs et Crédits
+- **Preserved for attribution** — NovaCreations is the creator/distributor
+- **Non-transactional** — No real payments or orders processed
+- **Sudomarc** is the technical repository maintainer (not brand creator)
 
-Créé par **NovaCreations**.  
-Retrouvez-nous sur [GitHub](https://github.com/Patrrikcode2) et [Instagram](https://www.instagram.com/nova.creationsbypat).
+## Governance
+
+- **Identity:** Preserve NovaCreations attribution; Sudomarc = technical maintainer (not brand creator)
+- **Canonical URL (legacy):** `https://sudomarc.github.io/BamanaShop/` — used for sitemap, JSON-LD on legacy pages only
+- **No real payments on legacy storefront** — Demo only
+- **Workflow:** Branch + PR to `main`; validate legacy storefront canonical URLs, footer credits, JSON-LD, robots.txt, sitemap before merge
+- **SEO:** Unique titles/descriptions per page; no non-canonical URLs in sitemap (legacy only)
+
+## Documentation
+
+- [AGENTS.md](AGENTS.md) — Project governance and agent boundaries
+- [CLAUDE.md](CLAUDE.md) — Guidance for AI assistants
+- [ROADMAP.md](ROADMAP.md) — Product and technical roadmap
+- [STATUS.md](STATUS.md) — Current project state
+- [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) — Product specification
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Technical architecture
+
+## License
+
+See [LICENSE](LICENSE) for details.
