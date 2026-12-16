@@ -1,0 +1,436 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://bamanashop.com/schemas/client-config.json",
+  "title": "BamanaShop Client Configuration",
+  "description": "Configuration schema for a BamanaShop client fork. Each client fork must provide a valid client.config.json file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "client",
+    "branding",
+    "apps",
+    "supabase",
+    "features",
+    "localization",
+    "seo"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Configuration schema version (semver). Must match the master template version this fork was created from."
+    },
+    "client": {
+      "type": "object",
+      "required": ["id", "name", "legalName", "country", "currency"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "minLength": 2,
+          "maxLength": 50,
+          "description": "Unique client identifier (kebab-case). Used for database names, bucket names, etc."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name for the client (e.g., 'BamanaShop Conakry')"
+        },
+        "legalName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Legal entity name for contracts and invoices"
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "description": "ISO 3166-1 alpha-2 country code (e.g., 'GN' for Guinea)"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "ISO 4217 currency code (e.g., 'GNF')"
+        },
+        "timezone": {
+          "type": "string",
+          "default": "Africa/Conakry",
+          "description": "IANA timezone identifier"
+        }
+      }
+    },
+    "branding": {
+      "type": "object",
+      "required": ["primaryColor", "secondaryColor", "logo", "favicon"],
+      "additionalProperties": false,
+      "properties": {
+        "primaryColor": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "Primary brand color (hex)"
+        },
+        "secondaryColor": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "Secondary brand color (hex)"
+        },
+        "logo": {
+          "type": "object",
+          "required": ["light", "dark"],
+          "additionalProperties": false,
+          "properties": {
+            "light": {
+              "type": "string",
+              "format": "uri-reference",
+              "description": "Logo for light backgrounds (SVG preferred)"
+            },
+            "dark": {
+              "type": "string",
+              "format": "uri-reference",
+              "description": "Logo for dark backgrounds (SVG preferred)"
+            }
+          }
+        },
+        "favicon": {
+          "type": "string",
+          "format": "uri-reference",
+          "description": "Favicon path (ICO or PNG)"
+        },
+        "splashScreen": {
+          "type": "string",
+          "format": "uri-reference",
+          "description": "Mobile app splash screen image"
+        }
+      }
+    },
+    "apps": {
+      "type": "object",
+      "required": ["storefront", "customer", "pro", "merchantAdmin"],
+      "additionalProperties": false,
+      "properties": {
+        "storefront": {
+          "type": "object",
+          "required": ["domain", "name", "bundleId"],
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "type": "string",
+              "format": "hostname",
+              "description": "Production domain (e.g., 'shop.client.gn')"
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 50,
+              "description": "App display name"
+            },
+            "bundleId": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9.]*[a-z0-9]$",
+              "description": "Web app identifier (used for PWA, analytics)"
+            },
+            "pwa": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": { "type": "boolean", "default": true },
+                "shortName": { "type": "string", "maxLength": 12 },
+                "themeColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+                "backgroundColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+              }
+            }
+          }
+        },
+        "customer": {
+          "type": "object",
+          "required": ["bundleId", "name", "version", "android"],
+          "additionalProperties": false,
+          "properties": {
+            "bundleId": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9.]*[a-z0-9]$",
+              "description": "Android package name (e.g., 'com.client.bamanashop.customer')"
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 30,
+              "description": "App display name (shown on device)"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$",
+              "description": "App version (semver)"
+            },
+            "android": {
+              "type": "object",
+              "required": ["versionCode", "minSdk", "targetSdk", "signing"],
+              "additionalProperties": false,
+              "properties": {
+                "versionCode": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Android version code (increment for each release)"
+                },
+                "minSdk": { "type": "integer", "minimum": 21, "default": 24 },
+                "targetSdk": { "type": "integer", "minimum": 30, "default": 34 },
+                "signing": {
+                  "type": "object",
+                  "required": ["keystorePath", "keyAlias"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "keystorePath": { "type": "string", "description": "Path to release keystore (relative to repo root)" },
+                    "keyAlias": { "type": "string" },
+                    "storePasswordEnv": { "type": "string", "description": "Env var name for keystore password" },
+                    "keyPasswordEnv": { "type": "string", "description": "Env var name for key password" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pro": {
+          "type": "object",
+          "required": ["bundleId", "name", "version", "android"],
+          "additionalProperties": false,
+          "properties": {
+            "bundleId": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9.]*[a-z0-9]$",
+              "description": "Android package name (e.g., 'com.client.bamanashop.pro')"
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 30,
+              "description": "App display name"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$",
+              "description": "App version (semver)"
+            },
+            "android": {
+              "type": "object",
+              "required": ["versionCode", "minSdk", "targetSdk", "signing"],
+              "additionalProperties": false,
+              "properties": {
+                "versionCode": { "type": "integer", "minimum": 1 },
+                "minSdk": { "type": "integer", "minimum": 21, "default": 24 },
+                "targetSdk": { "type": "integer", "minimum": 30, "default": 34 },
+                "signing": {
+                  "type": "object",
+                  "required": ["keystorePath", "keyAlias"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "keystorePath": { "type": "string" },
+                    "keyAlias": { "type": "string" },
+                    "storePasswordEnv": { "type": "string" },
+                    "keyPasswordEnv": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "merchantAdmin": {
+          "type": "object",
+          "required": ["subdomain", "name", "bundleId"],
+          "additionalProperties": false,
+          "properties": {
+            "subdomain": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$",
+              "description": "Subdomain for merchant admin (e.g., 'merchant' → merchant.client.gn)"
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 50,
+              "description": "Admin panel display name"
+            },
+            "bundleId": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9.]*[a-z0-9]$",
+              "description": "Web app identifier"
+            }
+          }
+        }
+      }
+    },
+    "supabase": {
+      "type": "object",
+      "required": ["projectRef", "region"],
+      "additionalProperties": false,
+      "properties": {
+        "projectRef": {
+          "type": "string",
+          "pattern": "^[a-z0-9]{20}$",
+          "description": "Supabase project reference (20-char alphanumeric)"
+        },
+        "region": {
+          "type": "string",
+          "enum": ["eu-west-1", "us-east-1", "ap-southeast-1", "sa-east-1"],
+          "description": "Supabase region (choose closest to client)"
+        },
+        "database": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "poolSize": { "type": "integer", "minimum": 10, "maximum": 100, "default": 20 },
+            "sslMode": { "type": "string", "enum": ["require", "verify-full"], "default": "require" }
+          }
+        },
+        "auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "siteUrl": { "type": "string", "format": "uri" },
+            "redirectUrls": { "type": "array", "items": { "type": "string", "format": "uri" } },
+            "smsProvider": { "type": "string", "enum": ["twilio", "messagebird", "local"], "default": "twilio" },
+            "smsOtpLength": { "type": "integer", "minimum": 4, "maximum": 8, "default": 6 }
+          }
+        },
+        "storage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "buckets": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "products": { "type": "string", "default": "products" },
+                "receipts": { "type": "string", "default": "receipts" },
+                "deliveryProofs": { "type": "string", "default": "delivery-proofs" },
+                "avatars": { "type": "string", "default": "avatars" }
+              }
+            }
+          }
+        },
+        "edgeFunctions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "verifyJwt": { "type": "boolean", "default": true },
+            "importMap": { "type": "string", "default": "./supabase/functions/import_map.json" }
+          }
+        }
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "payments": {
+          "type": "object",
+          "required": ["cod", "orangeMoney"],
+          "additionalProperties": false,
+          "properties": {
+            "cod": {
+              "type": "object",
+              "required": ["enabled"],
+              "additionalProperties": false,
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "maxAmount": { "type": "integer", "minimum": 0 },
+                "collectionInstructions": { "type": "string" }
+              }
+            },
+            "orangeMoney": {
+              "type": "object",
+              "required": ["enabled", "merchantId", "apiBaseUrl"],
+              "additionalProperties": false,
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "merchantId": { "type": "string" },
+                "apiBaseUrl": { "type": "string", "format": "uri" },
+                "webhookSecretEnv": { "type": "string", "description": "Env var name for webhook secret" },
+                "callbackUrl": { "type": "string", "format": "uri" }
+              }
+            }
+          }
+        },
+        "delivery": {
+          "type": "object",
+          "required": ["enabled", "partners"],
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "partners": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["id", "name", "zones", "baseFee", "perKmFee", "codFee"],
+                "additionalProperties": false,
+                "properties": {
+                  "id": { "type": "string" },
+                  "name": { "type": "string" },
+                  "zones": { "type": "array", "items": { "type": "string" } },
+                  "baseFee": { "type": "integer", "minimum": 0 },
+                  "perKmFee": { "type": "integer", "minimum": 0 },
+                  "codFee": { "type": "integer", "minimum": 0 },
+                  "contactPhone": { "type": "string" },
+                  "contactEmail": { "type": "string", "format": "email" }
+                }
+              }
+            }
+          }
+        },
+        "notifications": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "push": { "type": "boolean", "default": true },
+            "sms": { "type": "boolean", "default": true },
+            "email": { "type": "boolean", "default": false }
+          }
+        },
+        "analytics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean", "default": true },
+            "provider": { "type": "string", "enum": ["posthog", "mixpanel", "amplitude", "custom"], "default": "posthog" },
+            "apiKeyEnv": { "type": "string" }
+          }
+        }
+      }
+    },
+    "localization": {
+      "type": "object",
+      "required": ["defaultLanguage", "supportedLanguages"],
+      "additionalProperties": false,
+      "properties": {
+        "defaultLanguage": {
+          "type": "string",
+          "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+          "default": "fr"
+        },
+        "supportedLanguages": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+          "uniqueItems": true
+        },
+        "rtlLanguages": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        }
+      }
+    },
+    "seo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "siteName": { "type": "string" },
+        "defaultTitle": { "type": "string" },
+        "defaultDescription": { "type": "string", "maxLength": 160 },
+        "ogImage": { "type": "string", "format": "uri-reference" },
+        "twitterHandle": { "type": "string", "pattern": "^@[a-zA-Z0-9_]{1,15}$" },
+        "googleSiteVerification": { "type": "string" },
+        "robotsTxt": { "type": "string" }
+      }
+    }
+  }
+}

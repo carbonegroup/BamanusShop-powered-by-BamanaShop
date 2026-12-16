@@ -1,0 +1,156 @@
+{
+  "version": "2.0.0",
+  "client": {
+    "id": "bamana-conakry",
+    "name": "BamanaShop Conakry",
+    "legalName": "BamanaShop Guinée SARL",
+    "country": "GN",
+    "currency": "GNF",
+    "timezone": "Africa/Conakry"
+  },
+  "branding": {
+    "primaryColor": "#1B5E20",
+    "secondaryColor": "#FDD835",
+    "logo": {
+      "light": "https://cdn.example.com/assets/logo-light.svg",
+      "dark": "https://cdn.example.com/assets/logo-dark.svg"
+    },
+    "favicon": "https://cdn.example.com/favicon.ico",
+    "splashScreen": "https://cdn.example.com/assets/splash-screen.png"
+  },
+  "apps": {
+    "storefront": {
+      "domain": "shop.bamana-conakry.gn",
+      "name": "BamanaShop",
+      "bundleId": "web.bamana-conakry.storefront.app",
+      "pwa": {
+        "enabled": true,
+        "shortName": "BamanaShop",
+        "themeColor": "#1B5E20",
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    "customer": {
+      "bundleId": "com.bamana.conakry.customer",
+      "name": "BamanaShop",
+      "version": "1.0.0",
+      "android": {
+        "versionCode": 1,
+        "minSdk": 24,
+        "targetSdk": 34,
+        "signing": {
+          "keystorePath": "android/keystores/release.keystore",
+          "keyAlias": "bamana-customer-release",
+          "storePasswordEnv": "ANDROID_KEYSTORE_PASSWORD",
+          "keyPasswordEnv": "ANDROID_KEY_PASSWORD"
+        }
+      }
+    },
+    "pro": {
+      "bundleId": "com.bamana.conakry.pro",
+      "name": "BamanaShop Pro",
+      "version": "1.0.0",
+      "android": {
+        "versionCode": 1,
+        "minSdk": 24,
+        "targetSdk": 34,
+        "signing": {
+          "keystorePath": "android/keystores/release.keystore",
+          "keyAlias": "bamana-pro-release",
+          "storePasswordEnv": "ANDROID_KEYSTORE_PASSWORD",
+          "keyPasswordEnv": "ANDROID_KEY_PASSWORD"
+        }
+      }
+    },
+    "merchantAdmin": {
+      "subdomain": "merchant",
+      "name": "BamanaShop Merchant",
+      "bundleId": "web.bamana-conakry.merchant-admin.app"
+    }
+  },
+  "supabase": {
+    "projectRef": "abcdefghijklmnopqrst",
+    "region": "eu-west-1",
+    "database": {
+      "poolSize": 20,
+      "sslMode": "require"
+    },
+    "auth": {
+      "siteUrl": "https://shop.bamana-conakry.gn",
+      "redirectUrls": [
+        "https://shop.bamana-conakry.gn/auth/callback",
+        "com.bamana.conakry.customer://auth/callback",
+        "com.bamana.conakry.pro://auth/callback"
+      ],
+      "smsProvider": "twilio",
+      "smsOtpLength": 6
+    },
+    "storage": {
+      "buckets": {
+        "products": "products",
+        "receipts": "receipts",
+        "deliveryProofs": "delivery-proofs",
+        "avatars": "avatars"
+      }
+    },
+    "edgeFunctions": {
+      "verifyJwt": true,
+      "importMap": "./supabase/functions/import_map.json"
+    }
+  },
+  "features": {
+    "payments": {
+      "cod": {
+        "enabled": true,
+        "maxAmount": 5000000,
+        "collectionInstructions": "Paiement à la livraison en espèces. Montant exact apprécié."
+      },
+      "orangeMoney": {
+        "enabled": true,
+        "merchantId": "OM_GN_123456",
+        "apiBaseUrl": "https://api.orange.com/orange-money-webpay/v1",
+        "webhookSecretEnv": "ORANGE_MONEY_WEBHOOK_SECRET",
+        "callbackUrl": "https://shop.bamana-conakry.gn/api/payments/orange-money/callback"
+      }
+    },
+    "delivery": {
+      "enabled": true,
+      "partners": [
+        {
+          "id": "express-guinee",
+          "name": "Express Guinée",
+          "zones": ["Conakry", "Coyah", "Dubréka"],
+          "baseFee": 5000,
+          "perKmFee": 500,
+          "codFee": 1000,
+          "contactPhone": "+224620000000",
+          "contactEmail": "ops@expressguinee.gn"
+        }
+      ]
+    },
+    "notifications": {
+      "push": true,
+      "sms": true,
+      "email": false
+    },
+    "analytics": {
+      "enabled": true,
+      "provider": "posthog",
+      "apiKeyEnv": "POSTHOG_API_KEY"
+    }
+  },
+  "localization": {
+    "defaultLanguage": "fr",
+    "supportedLanguages": ["fr", "ff", "en"],
+    "rtlLanguages": []
+  },
+  "seo": {
+    "siteName": "BamanaShop Conakry",
+    "defaultTitle": "BamanaShop - Votre marketplace locale",
+    "defaultDescription": "Achetez et vendez localement à Conakry. Produits culturels, artisanat, alimentation et plus.",
+    "ogImage": "https://cdn.example.com/assets/og-image.jpg",
+    "twitterHandle": "@BamanaShopGN",
+    "googleSiteVerification": "your-verification-code",
+    "robotsTxt": "User-agent: *\nAllow: /\n\nSitemap: https://shop.bamana-conakry.gn/sitemap.xml"
+  }
+}
