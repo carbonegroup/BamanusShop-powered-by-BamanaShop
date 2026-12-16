@@ -438,16 +438,22 @@ describe("Order State Machine", () => {
 describe("Transaction engine calculations", () => {
   it("calculatePaymentFee uses integer math and caps at 5000", () => {
     // 1.5% of 100000 = 1500
-    expect(calculatePaymentFee("orange_money" as any, 100000 as any)).toBe(1500);
+    expect(calculatePaymentFee("orange_money" as any, 100000 as any)).toBe(
+      1500,
+    );
     // cap at 5000
-    expect(calculatePaymentFee("orange_money" as any, 1000000 as any)).toBe(5000);
+    expect(calculatePaymentFee("orange_money" as any, 1000000 as any)).toBe(
+      5000,
+    );
     // cod -> 0
     expect(calculatePaymentFee("cod" as any, 100000 as any)).toBe(0);
   });
 
   it("calculatePaymentFee matches server ROUND(amount * 0.015)", () => {
     // 1.5% of 333333 = 4999.995 -> 5000
-    expect(calculatePaymentFee("orange_money" as any, 333333 as any)).toBe(5000);
+    expect(calculatePaymentFee("orange_money" as any, 333333 as any)).toBe(
+      5000,
+    );
     // 1.5% of 100 = 1.5 -> 2 (round half up)
     expect(calculatePaymentFee("orange_money" as any, 100 as any)).toBe(2);
   });
