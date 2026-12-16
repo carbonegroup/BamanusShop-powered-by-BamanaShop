@@ -809,3 +809,318 @@ export const MOCK_DELIVERY_PARTNER: DeliveryPartner = {
   created_at: "2026-01-01T00:00:00Z" as IsoDateTime,
   updated_at: "2026-01-01T00:00:00Z" as IsoDateTime,
 };
+
+// ============================================================================
+// Client Configuration (Master Template → Fork)
+// ============================================================================
+
+/** Semantic version string (major.minor.patch) */
+export const SemVer = z.string().regex(/^\d+\.\d+\.\d+$/);
+export type SemVer = z.infer<typeof SemVer>;
+
+/** Hex color string (#RRGGBB) */
+export const HexColor = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
+export type HexColor = z.infer<typeof HexColor>;
+
+/** IANA timezone identifier */
+export const Timezone = z.string();
+export type Timezone = z.infer<typeof Timezone>;
+
+/** ISO 3166-1 alpha-2 country code */
+export const CountryCode = z
+  .string()
+  .length(2)
+  .regex(/^[A-Z]{2}$/);
+export type CountryCode = z.infer<typeof CountryCode>;
+
+/** ISO 4217 currency code */
+export const CurrencyCode = z
+  .string()
+  .length(3)
+  .regex(/^[A-Z]{3}$/);
+export type CurrencyCode = z.infer<typeof CurrencyCode>;
+
+/** Android package name (e.g., com.example.app) */
+export const AndroidPackageName = z.string().regex(/^[a-z][a-z0-9.]*[a-z0-9]$/);
+export type AndroidPackageName = z.infer<typeof AndroidPackageName>;
+
+/** Web bundle identifier (lowercase, alphanumeric, dots, hyphens) */
+export const WebBundleId = z.string().regex(/^[a-z][a-z0-9.-]*[a-z0-9]$/);
+export type WebBundleId = z.infer<typeof WebBundleId>;
+
+/** Subdomain string (kebab-case) */
+export const Subdomain = z.string().regex(/^[a-z0-9-]+$/);
+export type Subdomain = z.infer<typeof Subdomain>;
+
+/** Supabase project reference (20-char alphanumeric) */
+export const SupabaseProjectRef = z.string().regex(/^[a-z0-9]{20}$/);
+export type SupabaseProjectRef = z.infer<typeof SupabaseProjectRef>;
+
+/** Supabase region */
+export const SupabaseRegion = z.enum([
+  "eu-west-1",
+  "us-east-1",
+  "ap-southeast-1",
+  "sa-east-1",
+]);
+export type SupabaseRegion = z.infer<typeof SupabaseRegion>;
+
+/** SMS provider */
+export const SmsProvider = z.enum(["twilio", "messagebird", "local"]);
+export type SmsProvider = z.infer<typeof SmsProvider>;
+
+/** Analytics provider */
+export const AnalyticsProvider = z.enum([
+  "posthog",
+  "mixpanel",
+  "amplitude",
+  "custom",
+]);
+export type AnalyticsProvider = z.infer<typeof AnalyticsProvider>;
+
+/** Language code (ISO 639-1 with optional region) */
+export const LanguageCode = z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/);
+export type LanguageCode = z.infer<typeof LanguageCode>;
+
+/** Twitter handle */
+export const TwitterHandle = z.string().regex(/^@[a-zA-Z0-9_]{1,15}$/);
+export type TwitterHandle = z.infer<typeof TwitterHandle>;
+
+/** Supabase SMS OTP length */
+export const SmsOtpLength = z.number().int().min(4).max(8);
+export type SmsOtpLength = z.infer<typeof SmsOtpLength>;
+
+// ============================================================================
+// Client Configuration Schemas
+// ============================================================================
+
+export const ClientIdentity = z.object({
+  id: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .min(2)
+    .max(50),
+  name: z.string().min(1).max(100),
+  legalName: z.string().min(1).max(200),
+  country: CountryCode,
+  currency: CurrencyCode,
+  timezone: Timezone.default("Africa/Conakry"),
+});
+export type ClientIdentity = z.infer<typeof ClientIdentity>;
+
+export const Branding = z.object({
+  primaryColor: HexColor,
+  secondaryColor: HexColor,
+  logo: z.object({
+    light: z.string().url(),
+    dark: z.string().url(),
+  }),
+  favicon: z.string().url(),
+  splashScreen: z.string().url().optional(),
+});
+export type Branding = z.infer<typeof Branding>;
+
+export const PwaConfig = z.object({
+  enabled: z.boolean().default(true),
+  shortName: z.string().max(12),
+  themeColor: HexColor,
+  backgroundColor: HexColor,
+});
+export type PwaConfig = z.infer<typeof PwaConfig>;
+
+export const StorefrontConfig = z.object({
+  domain: z
+    .string()
+    .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/),
+  name: z.string().max(50),
+  bundleId: WebBundleId,
+  pwa: PwaConfig.optional(),
+});
+export type StorefrontConfig = z.infer<typeof StorefrontConfig>;
+
+export const AndroidSigning = z.object({
+  keystorePath: z.string(),
+  keyAlias: z.string(),
+  storePasswordEnv: z.string(),
+  keyPasswordEnv: z.string(),
+});
+export type AndroidSigning = z.infer<typeof AndroidSigning>;
+
+export const AndroidConfig = z.object({
+  versionCode: z.number().int().positive(),
+  minSdk: z.number().int().min(21).default(24),
+  targetSdk: z.number().int().min(30).default(34),
+  signing: AndroidSigning,
+});
+export type AndroidConfig = z.infer<typeof AndroidConfig>;
+
+export const MobileAppConfig = z.object({
+  bundleId: AndroidPackageName,
+  name: z.string().max(30),
+  version: SemVer,
+  android: AndroidConfig,
+});
+export type MobileAppConfig = z.infer<typeof MobileAppConfig>;
+
+export const MerchantAdminConfig = z.object({
+  subdomain: Subdomain,
+  name: z.string().max(50),
+  bundleId: WebBundleId,
+});
+export type MerchantAdminConfig = z.infer<typeof MerchantAdminConfig>;
+
+export const AppsConfig = z.object({
+  storefront: StorefrontConfig,
+  customer: MobileAppConfig,
+  pro: MobileAppConfig,
+  merchantAdmin: MerchantAdminConfig,
+});
+export type AppsConfig = z.infer<typeof AppsConfig>;
+
+export const SupabaseDatabase = z.object({
+  poolSize: z.number().int().min(10).max(100).default(20),
+  sslMode: z.enum(["require", "verify-full"]).default("require"),
+});
+export type SupabaseDatabase = z.infer<typeof SupabaseDatabase>;
+
+export const SupabaseAuth = z.object({
+  siteUrl: z.string().url(),
+  redirectUrls: z.array(z.string().url()),
+  smsProvider: SmsProvider.default("twilio"),
+  smsOtpLength: SmsOtpLength.default(6),
+});
+export type SupabaseAuth = z.infer<typeof SupabaseAuth>;
+
+export const SupabaseStorage = z.object({
+  buckets: z.object({
+    products: z.string().default("products"),
+    receipts: z.string().default("receipts"),
+    deliveryProofs: z.string().default("delivery-proofs"),
+    avatars: z.string().default("avatars"),
+  }),
+});
+export type SupabaseStorage = z.infer<typeof SupabaseStorage>;
+
+export const SupabaseEdgeFunctions = z.object({
+  verifyJwt: z.boolean().default(true),
+  importMap: z.string().default("./supabase/functions/import_map.json"),
+});
+export type SupabaseEdgeFunctions = z.infer<typeof SupabaseEdgeFunctions>;
+
+export const SupabaseConfig = z.object({
+  projectRef: SupabaseProjectRef,
+  region: SupabaseRegion,
+  database: SupabaseDatabase.optional(),
+  auth: SupabaseAuth.optional(),
+  storage: SupabaseStorage.optional(),
+  edgeFunctions: SupabaseEdgeFunctions.optional(),
+});
+export type SupabaseConfig = z.infer<typeof SupabaseConfig>;
+
+export const CodConfig = z.object({
+  enabled: z.boolean(),
+  maxAmount: z.number().int().nonnegative().optional(),
+  collectionInstructions: z.string().optional(),
+});
+export type CodConfig = z.infer<typeof CodConfig>;
+
+export const OrangeMoneyConfig = z.object({
+  enabled: z.boolean(),
+  merchantId: z.string(),
+  apiBaseUrl: z.string().url(),
+  webhookSecretEnv: z.string(),
+  callbackUrl: z.string().url(),
+});
+export type OrangeMoneyConfig = z.infer<typeof OrangeMoneyConfig>;
+
+export const PaymentsConfig = z.object({
+  cod: CodConfig,
+  orangeMoney: OrangeMoneyConfig,
+});
+export type PaymentsConfig = z.infer<typeof PaymentsConfig>;
+
+export const DeliveryPartnerConfig = z.object({
+  id: z.string(),
+  name: z.string(),
+  zones: z.array(z.string()),
+  baseFee: z.number().int().nonnegative(),
+  perKmFee: z.number().int().nonnegative(),
+  codFee: z.number().int().nonnegative(),
+  contactPhone: z.string(),
+  contactEmail: z.string().email(),
+});
+export type DeliveryPartnerConfig = z.infer<typeof DeliveryPartnerConfig>;
+
+export const DeliveryConfig = z.object({
+  enabled: z.boolean(),
+  partners: z.array(DeliveryPartnerConfig).min(1),
+});
+export type DeliveryConfig = z.infer<typeof DeliveryConfig>;
+
+export const NotificationsConfig = z.object({
+  push: z.boolean().default(true),
+  sms: z.boolean().default(true),
+  email: z.boolean().default(false),
+});
+export type NotificationsConfig = z.infer<typeof NotificationsConfig>;
+
+export const AnalyticsConfig = z.object({
+  enabled: z.boolean().default(true),
+  provider: AnalyticsProvider.default("posthog"),
+  apiKeyEnv: z.string().optional(),
+});
+export type AnalyticsConfig = z.infer<typeof AnalyticsConfig>;
+
+export const FeaturesConfig = z.object({
+  payments: PaymentsConfig,
+  delivery: DeliveryConfig,
+  notifications: NotificationsConfig.optional(),
+  analytics: AnalyticsConfig.optional(),
+});
+export type FeaturesConfig = z.infer<typeof FeaturesConfig>;
+
+export const LocalizationConfig = z.object({
+  defaultLanguage: LanguageCode.default("fr"),
+  supportedLanguages: z.array(LanguageCode).min(1),
+  rtlLanguages: z.array(LanguageCode).default([]),
+});
+export type LocalizationConfig = z.infer<typeof LocalizationConfig>;
+
+export const SeoConfig = z.object({
+  siteName: z.string(),
+  defaultTitle: z.string(),
+  defaultDescription: z.string().max(160),
+  ogImage: z.string().url().optional(),
+  twitterHandle: TwitterHandle.optional(),
+  googleSiteVerification: z.string().optional(),
+  robotsTxt: z.string().optional(),
+});
+export type SeoConfig = z.infer<typeof SeoConfig>;
+
+export const ClientConfig = z.object({
+  version: SemVer,
+  client: ClientIdentity,
+  branding: Branding,
+  apps: AppsConfig,
+  supabase: SupabaseConfig,
+  features: FeaturesConfig,
+  localization: LocalizationConfig,
+  seo: SeoConfig.optional(),
+});
+export type ClientConfig = z.infer<typeof ClientConfig>;
+
+// Current master template version that client forks should reference
+export const MASTER_TEMPLATE_VERSION = "2.0.0" as const;
+
+// Schema validation helper
+export function validateClientConfig(
+  config: unknown,
+):
+  | { success: true; data: ClientConfig }
+  | { success: false; error: z.ZodError } {
+  const result = ClientConfig.safeParse(config);
+  if (result.success) {
+    return { success: true, data: result.data };
+  }
+  return { success: false, error: result.error };
+}
