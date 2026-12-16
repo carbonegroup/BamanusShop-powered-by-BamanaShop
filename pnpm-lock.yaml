@@ -370,6 +370,55 @@ importers:
         specifier: ^4.1.11
         version: 4.1.12(@types/node@26.6.6)(vite@8.4.4(@types/node@26.6.6)(jiti@1.21.7)(terser@5.51.2)(yaml@2.9.1))
 
+  apps/merchant-admin:
+    dependencies:
+      '@bamanashop/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@bamanashop/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
+      '@supabase/ssr':
+        specifier: 0.12.7
+        version: 0.12.7(@supabase/supabase-js@2.119.1)
+      '@supabase/supabase-js':
+        specifier: ^2.45.0
+        version: 2.119.1
+      next:
+        specifier: 15.5.29
+        version: 15.5.29(@babel/core@7.29.13(supports-color@8.1.1))(@types/node@20.19.43)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      react:
+        specifier: 18.2.0
+        version: 18.2.0
+      react-dom:
+        specifier: 18.2.0
+        version: 18.2.0(react@18.2.0)
+    devDependencies:
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.43
+      '@types/react':
+        specifier: ^18.2.0
+        version: 18.3.31
+      '@types/react-dom':
+        specifier: ^18.2.0
+        version: 18.3.7(@types/react@18.3.31)
+      eslint:
+        specifier: ^9.0.0
+        version: 9.39.5(jiti@1.21.7)(supports-color@8.1.1)
+      eslint-config-next:
+        specifier: 14.2.0
+        version: 14.2.0(eslint@9.39.5(jiti@1.21.7)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)
+      prettier:
+        specifier: ^3.3.0
+        version: 3.10.1
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.12(@types/node@20.19.43)(vite@8.4.4(@types/node@20.19.43)(jiti@1.21.7)(terser@5.51.2)(yaml@2.9.1))
+
   apps/pro:
     dependencies:
       '@babel/runtime':
