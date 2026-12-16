@@ -66,7 +66,10 @@ export function calculatePaymentFee(
   amount: GnfAmount,
 ): GnfAmount {
   if (method === "cod") return gnf(0);
-  return gnf(Math.min(Math.round(amount * 0.015), 5000));
+  // 1.5 % arrondi au GNF le plus proche, plafonné à 5 000 GNF.
+  // Arithmétique entière pour éviter les erreurs de virgule flottante.
+  const fee = Math.round((amount * 15) / 1000);
+  return gnf(Math.min(fee, 5000));
 }
 
 /** Find applicable commission rule for a store/category */
