@@ -1,15 +1,25 @@
 # BamanaShop — Roadmap produit et technique
 
-Dernière mise à jour : 19 novembre 2026
+Dernière mise à jour : 16 décembre 2026
 
 ## Cap produit verrouillé
 
-BamanaShop est une marketplace généraliste qui démarre à Conakry (Guinée), en GNF. Le produit comprend **deux applications mobiles** et **un dashboard web interne** :
-- **BamanaShop (Customer)** : application mobile des clients.
-- **BamanaShop Pro** : une seule application mobile pour vendeurs et livreurs, avec espaces et permissions distincts selon les rôles.
-- **BamanaShop Admin** : dashboard web de l'équipe BamanaShop.
+**BamanaShop est un master template SaaS e-commerce.** Chaque application cliente est créée en **forkant ce dépôt maître**. Le fork devient une application indépendante et autonome pour ce client — pas un runtime multi-tenant partagé.
 
-Backend et base de données sont partagés. Le MVP utilise un panier mono-vendeur par commande, une livraison par partenaire externe avec dispatch manuel, le paiement à la livraison et une intégration Orange Money uniquement après accès marchand et validation. Aucun portefeuille électronique ni split-payment automatique n'est prévu.
+Le master template fournit **5 surfaces produit** :
+- **Storefront** (web) : découverte, panier, checkout, reçus — client final
+- **Customer App** (mobile) : achat, commandes, paiements, reçus, profil
+- **Pro App** (mobile) : espace vendeur + espace livreur, navigation distincte par rôle
+- **Merchant Admin** (web) : gestion boutique, produits, commandes, finances
+- **Platform Admin** (web, **master template uniquement**) : opérations internes BamanaShop, onboarding clients, audit
+
+Chaque fork client obtient : son projet Supabase isolé, ses builds mobiles (Customer + Pro), ses déploiements web (Storefront + Merchant Admin), sa configuration propre.
+
+**Marché initial :** Conakry, Guinée. Devise : GNF (entiers).  
+**Priorité égale :** Marchand et client ont la même priorité.  
+**Pas de multi-tenant :** Chaque fork = application isolée, base dédiée, déploiements dédiés.
+
+---
 
 ## Règles de suivi
 
@@ -19,129 +29,175 @@ Backend et base de données sont partagés. Le MVP utilise un panier mono-vendeu
 - Chaque changement passe par une branche et une Pull Request.
 - L'orchestrateur tient à jour ce fichier et `STATUS.md` après chaque lot intégré.
 
-## Phase 0 — Cadrage et gouvernance
-Statut : DONE pour le cadrage documentaire ; vérifications commerciales/juridiques encore ouvertes.
+---
 
-- [x] Définir les trois interfaces : Customer, Pro (seller + courier), Admin web.
-- [x] Définir le marché initial, la devise, le panier mono-vendeur et le modèle de livraison partenaire.
-- [x] Fixer les limites de sécurité financière : pas de wallet, pas de faux paiements confirmés, pas de split-payment présumé.
-- [x] Définir les périmètres de quatre sous-agents.
-- [ ] Confirmer les droits d'exploitation de la marque et clarifier les attributions existantes.
-- [ ] Vérifier le cadre juridique, l'enregistrement et les obligations applicables à l'opérateur.
-- [ ] Obtenir les conditions d'accès marchand et la documentation technique des moyens de paiement.
-- [ ] Identifier au moins un partenaire de livraison, ses zones, tarifs, SLA, responsabilités et modalités COD.
-- [ ] Définir les contrats vendeurs, la politique de commissions, retours, remboursements et litiges.
+## Phase 0 — Cadrage, gouvernance et réconciliation documentaire
+**Statut : IN_PROGRESS** (documentation en cours de réconciliation)
 
-**Sortie :** décisions externes documentées et propriétaires identifiés. Le développement local peut commencer sans attendre les intégrations de production.
+- [x] Définir les 5 surfaces produit : Storefront, Customer, Pro, Merchant Admin, Platform Admin
+- [x] Définir le marché initial (Conakry, GNF), panier mono-vendeur, modèle livraison partenaire
+- [x] Fixer les limites de sécurité financière : pas de wallet, pas de faux paiements, pas de split-payment
+- [x] Définir les périmètres d'agents (Platform, Customer, Pro, Admin/QA, Storefront)
+- [x] **Réconcilier la gouvernance** : modèle SaaS fork-per-client (issue #41)
+- [x] **Auditer le master template** et définir le contrat de fork (issue #42)
+- [ ] Confirmer les droits d'exploitation de la marque et clarifier les attributions (NovaCreations)
+- [ ] Vérifier le cadre juridique, enregistrement, obligations opérateur
+- [ ] Obtenir conditions d'accès marchand et documentation technique paiements (Orange Money)
+- [ ] Identifier partenaire livraison : zones, tarifs, SLA, responsabilités, modalités COD
+- [ ] Définir contrats vendeurs, politique commissions, retours, remboursements, litiges
 
-## Phase 1 — Fondations du monorepo et contrats
-Statut : TODO
+**Sortie :** Décisions externes documentées, propriétaires identifiés, gouvernance cohérente. Le développement local peut continuer.
 
-- [ ] Créer le workspace pnpm TypeScript et les scripts racine.
-- [ ] Créer les squelettes Expo Customer et Pro, et Next.js Admin.
-- [ ] Créer les packages partagés de contrats et domaine.
-- [ ] Configurer Supabase local/dev, migrations et types générés.
-- [ ] Définir les rôles, memberships, permissions et politiques RLS.
-- [ ] Configurer lint, format, typecheck, tests, CI et exemples d'environnement.
-- [ ] Ajouter un seed de développement avec données fictives clairement identifiées.
+---
 
-**Sortie :** les trois interfaces démarrent, partagent des contrats typés, et les contrôles automatisés passent.
+## Phase 1 — Fondations du master template et contrats
+**Statut : IN_PROGRESS** (workspace existant, contrats en cours)
 
-## Phase 2 — Identité, boutiques et catalogue
-Statut : TODO
+- [x] Workspace pnpm TypeScript + scripts racine
+- [x] Squelettes apps : Customer (React Native CLI), Pro (React Native CLI), Admin (Next.js)
+- [x] Packages partagés : `packages/contracts` (Zod + TS), `packages/domain` (règles pures)
+- [x] Supabase local/dev : migrations, types générés, RLS de base
+- [x] Rôles, memberships, permissions, politiques RLS initiales
+- [x] Lint, format, typecheck, tests, CI, exemples d'environnement
+- [x] Seed de développement avec données fictives identifiées
+- [ ] **Storefront (Next.js)** : squelette app, routing, pages catalogue/produit
+- [ ] **Merchant Admin (Next.js)** : squelette app, auth, layout dashboard
+- [ ] Contrats Zod complets pour toutes les entités (orders, payments, delivery, financial)
+- [ ] Edge Functions template : create-order, calculate-commission, confirm-payment, transition-status
+- [ ] Tests RLS automatisés (IDOR/BOLA) sur toutes les politiques
+- [ ] CI/CD workflows template : lint, typecheck, test, build, Supabase migration verify
 
-- [ ] Authentification et profil client.
-- [ ] Onboarding vendeur et vérification administrative.
-- [ ] Profils de rôle vendeur/livreur et approbation.
-- [ ] Boutiques, catégories, produits, images et stocks.
-- [ ] Recherche, filtres, fiches produits et pages boutique.
-- [ ] Modération des catégories et produits.
-- [ ] Tests d'isolation des données entre vendeurs.
+**Sortie :** Master template complet — 5 surfaces démarrent, contrats typés partagés, contrôles automatisés passent, template Supabase déployable.
 
-**Sortie :** un vendeur approuvé publie un produit ; un client le découvre ; les autres vendeurs ne peuvent pas voir ou modifier ses données privées.
+---
 
-## Phase 3 — Panier et commandes
-Statut : TODO
+## Phase 2 — Identité, boutiques et catalogue (master template)
+**Statut : TODO**
 
-- [ ] Panier limité à une boutique pour le MVP.
-- [ ] Adresse structurée : commune, quartier, repère, téléphone et instructions.
-- [ ] Calcul serveur du sous-total, frais et total.
-- [ ] Vérification/réservation atomique du stock.
-- [ ] Création idempotente de commande et snapshots de prix.
-- [ ] États de commande et notifications.
-- [ ] Annulation, indisponibilité, retour et remboursement.
+- [ ] Authentification et profil client (email/téléphone, magic link, profil)
+- [ ] Onboarding vendeur : formulaire progressif, vérification administrative, statuts
+- [ ] Profils de rôle vendeur/livreur + approbation (Platform Admin)
+- [ ] Boutiques, catégories, produits, images, stocks (Merchant Admin + Platform Admin)
+- [ ] Recherche, filtres, fiches produits, pages boutique (Storefront + Customer App)
+- [ ] Modération catégories/produits (Platform Admin)
+- [ ] Tests d'isolation données entre vendeurs (RLS)
 
-**Sortie :** le parcours de commande fonctionne avec un paiement de test ou COD sans incohérence de stock ni double commande.
+**Sortie :** Un vendeur approuvé publie un produit via Merchant Admin ; un client le découvre via Storefront/Customer App ; les autres vendeurs ne peuvent pas voir/modifier ses données privées.
 
-## Phase 4 — Paiements et comptabilité
-Statut : TODO
+---
 
-- [ ] Modèle de paiement avec adaptateurs de prestataires.
-- [ ] COD : encaissement, responsabilité de collecte et rapprochement.
-- [ ] Orange Money : sandbox d'abord, validation serveur des callbacks/webhooks, idempotence.
-- [ ] Règles de commission configurables et snapshots par commande.
-- [ ] Journal financier append-only et écritures compensatoires.
-- [ ] Calcul du payable vendeur et du coût/marge livraison.
-- [ ] Workflow de reversement manuel, justificatif et rapprochement.
-- [ ] Tests de bout en bout et tests de répétition de webhooks.
+## Phase 3 — Panier et commandes (master template)
+**Statut : TODO**
 
-**Sortie :** chaque franc encaissé, dû, remboursé ou reversé est traçable. Aucune intégration réelle sans contrat et accès autorisés.
+- [ ] Panier mono-vendeur (MVP) — Storefront + Customer App
+- [ ] Adresse structurée : commune, quartier, repère, téléphone, instructions
+- [ ] Calcul serveur : sous-total, frais livraison, frais paiement, total
+- [ ] Vérification/réservation atomique stock (transaction DB)
+- [ ] Création idempotente commande + snapshots prix/commission
+- [ ] États commande + notifications (realtime)
+- [ ] Annulation, indisponibilité, retour, remboursement (workflow complet)
 
-## Phase 5 — Livraison partenaire
-Statut : TODO
+**Sortie :** Parcours commande fonctionne avec paiement test ou COD, sans incohérence stock ni double commande.
 
-- [ ] Zones et grilles tarifaires configurables.
-- [ ] Missions de livraison et assignation manuelle par Admin.
-- [ ] Application Pro : tâches livreur et transitions autorisées.
-- [ ] Collecte, preuve de remise, échec, retour et incident.
-- [ ] Gestion COD et rapprochement des espèces avec le partenaire.
-- [ ] Historique d'événements et notification client.
-- [ ] Adaptateur API uniquement si le partenaire fournit une API documentée.
+---
 
-**Sortie :** une commande est préparée, assignée, collectée et livrée avec preuves et responsabilité identifiables.
+## Phase 4 — Paiements et comptabilité (master template)
+**Statut : TODO**
 
-## Phase 6 — Admin, support et exploitation
-Statut : TODO
+- [ ] Modèle paiement avec adaptateurs providers (interface commune)
+- [ ] COD : encaissement, responsabilité collecte, rapprochement, preuve
+- [ ] Orange Money : sandbox, validation serveur callbacks/webhooks, idempotence
+- [ ] Règles commission configurables + snapshots par commande
+- [ ] Journal financier append-only + écritures compensatoires
+- [ ] Calcul payable vendeur + coût/marge livraison
+- [ ] Workflow reversement manuel : justificatif, rapprochement, marquage paid
+- [ ] Tests bout-en-bout + répétition webhooks
 
-- [ ] Vue consolidée commandes, vendeurs, catalogue, paiements et livraisons.
-- [ ] Support, litiges, annulations et remboursements.
-- [ ] Audit des actions administratives sensibles.
-- [ ] Rapports GMV, commissions, marges, échecs et reversements en attente.
-- [ ] Gestion des rôles staff et permissions minimales.
-- [ ] Sauvegardes, observabilité, alertes et procédures d'incident.
+**Sortie :** Chaque franc encaissé, dû, remboursé, reversé est traçable. Aucune intégration réelle sans contrat/accès autorisés.
 
-**Sortie :** l'équipe peut exploiter le pilote sans accès direct à la base de production.
+---
 
-## Phase 7 — Pilote fermé à Conakry
-Statut : TODO
+## Phase 5 — Livraison partenaire (master template)
+**Statut : TODO**
 
-- [ ] Test complet sur Android réel et réseau mobile variable.
-- [ ] Revue sécurité, RLS et secrets.
-- [ ] Vérification des textes contractuels et politiques.
-- [ ] Vérification du parcours client-vendeur-livreur-support.
-- [ ] Onboarder un petit groupe de vendeurs et partenaires vérifiés.
-- [ ] Exécuter des commandes pilotes avec suivi financier réel autorisé.
-- [ ] Corriger les incidents avant toute ouverture publique.
+- [ ] Zones et grilles tarifaires configurables (Platform Admin)
+- [ ] Missions livraison + assignation manuelle (Platform Admin)
+- [ ] Pro App : tâches livreur + transitions autorisées (assignée → livrée)
+- [ ] Collecte, preuve remise (photo/signature/OTP), échec, retour, incident
+- [ ] Gestion COD + rapprochement espèces avec partenaire
+- [ ] Historique événements + notification client
+- [ ] Adaptateur API partenaire (si API documentée fournie)
 
-**Sortie :** go/no-go formel basé sur des commandes livrées, paiements rapprochés, reversements prouvés et support opérationnel.
+**Sortie :** Commande préparée, assignée, collectée, livrée avec preuves et responsabilité identifiables.
 
-## Phase 8 — Lancement et extension
-Statut : TODO
+---
 
-- [ ] Publication contrôlée des deux applications mobiles.
-- [ ] Acquisition vendeurs et clients.
-- [ ] Suivi des indicateurs : GMV, commandes, panier moyen, conversion, commission nette, livraison réussie, litiges et reversements.
-- [ ] Optimisation des coûts logistiques.
-- [ ] Panier multi-vendeurs, intégrations logistiques avancées et autres moyens de paiement après validation.
-- [ ] Extension géographique après validation du modèle à Conakry.
+## Phase 6 — Merchant Admin + Platform Admin + Exploitation (master template)
+**Statut : TODO**
 
-**Sortie :** activité mesurable, rentable par commande après coûts, et reproductible.
+- [ ] **Merchant Admin** : dashboard vendeur (ventes, commandes, stocks, payables, support)
+- [ ] **Platform Admin** : vue consolidée (commandes, vendeurs, catalogue, paiements, livraisons)
+- [ ] Support, litiges, annulations, remboursements (les deux admins)
+- [ ] Audit actions administratives sensibles (Platform Admin)
+- [ ] Rapports GMV, commissions, marges, échecs, reversements en attente
+- [ ] Gestion rôles staff + permissions minimales (Platform Admin)
+- [ ] Sauvegardes, observabilité, alertes, procédures incident
 
-## Ordre de démarrage immédiat
+**Sortie :** L'équipe BamanaShop exploite le pilote sans accès direct à la base de production ; le marchand gère sa boutique via Merchant Admin.
 
-1. Orchestrateur : établir le workspace, scripts racine, CI minimale et conventions d'intégration.
-2. Agent Platform : fournir les contrats TypeScript, le modèle de données initial, auth, rôles et RLS.
-3. Agent Customer : créer le squelette de l'application client et les premiers écrans catalogue.
-4. Agent Pro : créer le squelette vendeur/livreur avec navigation liée au rôle.
-5. Agent Admin & QA : créer le dashboard opérationnel et le socle de tests.
-6. Intégrer les workstreams progressivement ; ne pas connecter de paiement réel pendant cette première itération.
+---
+
+## Phase 7 — Provisioning et Fork Automation (Bamana Factory)
+**Statut : TODO** (issue #48, #49)
+
+- [ ] **Bamana Factory** : provisioning automatisé projet client
+  - Création projet Supabase + migrations + Edge Functions + RLS
+  - Génération config client (brand, bundle IDs, domaines, feature flags)
+  - Build mobile apps (Customer + Pro) avec config client
+  - Déploiement web (Storefront + Merchant Admin) sur infrastructure client
+- [ ] **Mises à jour master → forks** : stratégie additive, diff, tests, PR automatisée
+- [ ] Provisioning manuel documenté (premier fork client — issue #47)
+- [ ] Tests bout-en-bout sur fork client réel (Android device, réseau mobile)
+
+**Sortie :** Nouveau client provisionné en < 1h, fork opérationnel, builds validés, déploiement prêt.
+
+---
+
+## Phase 8 — Pilote fermé Conakry (premier fork client réel)
+**Statut : TODO** (issue #47, #50)
+
+- [ ] Test complet sur Android réel + réseau mobile variable
+- [ ] Revue sécurité, RLS, secrets (audit complet)
+- [ ] Vérification textes contractuels, politiques, mentions légales
+- [ ] Vérification parcours client-vendeur-livreur-support bout-en-bout
+- [ ] Onboarder petit groupe vendeurs/partenaires vérifiés
+- [ ] Exécuter commandes pilotes avec suivi financier réel autorisé
+- [ ] Corriger incidents avant toute ouverture publique
+
+**Sortie :** Go/no-go formel basé sur commandes livrées, paiements rapprochés, reversements prouvés, support opérationnel.
+
+---
+
+## Phase 9 — Lancement et extension
+**Statut : TODO**
+
+- [ ] Publication contrôlée apps mobiles (Play Store / distribution privée)
+- [ ] Acquisition vendeurs et clients
+- [ ] Suivi indicateurs : GMV, commandes, panier moyen, conversion, commission nette, livraison réussie, litiges, reversements
+- [ ] Optimisation coûts logistiques
+- [ ] Panier multi-vendeurs, intégrations logistiques avancées, autres paiements (post-validation)
+- [ ] Extension géographique après validation modèle Conakry
+
+**Sortie :** Activité mesurable, rentable par commande après coûts, reproductible.
+
+---
+
+## Ordre de démarrage immédiat (master template)
+
+1. **Orchestrateur** : workspace, scripts racine, CI minimale, conventions intégration
+2. **Agent Platform** : contrats TypeScript, modèle données initial, auth, rôles, RLS, Edge Functions template
+3. **Agent Customer** : squelette Customer App + premiers écrans catalogue/panier
+4. **Agent Pro** : squelette Pro App + navigation par rôle (seller/courier)
+5. **Agent Admin & QA** : Platform Admin + Merchant Admin + socle tests/QA
+6. **Agent Storefront** : squelette Storefront Next.js + pages catalogue/produit/checkout
+7. Intégrer workstreams progressivement ; **pas de paiement réel** pendant cette itération

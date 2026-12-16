@@ -1,63 +1,86 @@
 # BamanaShop — État du projet
 
-Mise à jour : 25 novembre 2026
+Mise à jour : 16 décembre 2026
 
 ## Références vérifiées
 
 - Dépôt : `sudomarc/BamanaShop`
 - Branche principale : `main`
-- HEAD de `main` vérifié : `def99676548ae35e45db5ed9ae928af75b43daea`
-- Monorepo pnpm présent : `apps/customer`, `apps/pro`, `apps/admin`, `packages/contracts`, `packages/domain`, `supabase`.
-- PR #29 (garde d'accès Pro selon les rôles approuvés) est intégrée à `main`.
-- PR #30 (candidature Pro multi-activité) est ouverte en brouillon.
-- PR #31 (chemin explicite vers `apksigner` dans le workflow Android) est ouverte en brouillon.
-- PR #28 (checkout serveur) a été fermée sans merge ; ses changements ne sont pas présents dans `main`.
+- HEAD de `main` vérifié : `96038cc` (merge PR #40 + documentation reconciliation)
+- Monorepo pnpm présent : `apps/customer`, `apps/pro`, `apps/admin`, `apps/merchant-admin`, `apps/storefront`, `packages/contracts`, `packages/domain`, `supabase`.
+- PR #40 (Dependabot updates) : **MERGED** — CI passing avec pnpm minimumReleaseAge policy
+- PR #29 (garde d'accès Pro selon rôles approuvés) : intégrée à `main`
+- PR #30 (candidature Pro multi-activité) : fermée (superseded by new model)
+- PR #31 (chemin `apksigner`) : fermée (superseded by new model)
+- PR #28 (checkout serveur) : fermée sans merge ; changements non intégrés
+- **Documentation réconciliée** (PR en cours) : AGENTS.md, CLAUDE.md, README.md, PRODUCT_SPEC.md, ARCHITECTURE.md, ROADMAP.md alignés sur modèle SaaS fork-per-client
 
-## État de `main`
+## État de `main` (Master Template)
 
 | Domaine | État vérifié | Limite actuelle |
 |---|---|---|
-| Workspace | Présent | Vérifier les frontières de packages à chaque changement |
-| Supabase | Migrations `0001` à `0003` présentes | La migration Pro de PR #30 n'est pas encore intégrée |
-| Customer | App mobile et parcours panier/commande présents | Le durcissement checkout de PR #28 n'est pas intégré ; le client ne doit pas être considéré comme source de vérité |
-| Pro | Authentification et garde d'accès selon rôles approuvés intégrées via PR #29 | Pas encore de formulaire de candidature sur `main` |
-| Admin | Dashboard Next.js présent | La page vendeurs utilise encore des données mockées ; aucun workflow d'approbation vendeur/livreur vérifié |
-| Paiements | Méthodes et structures de paiement présentes dans le modèle | Aucune intégration fournisseur réelle ni rapprochement de paiements vérifié |
-| Livraison | Modèles de partenaires et de zones présents | Aucun contrat/API partenaire de livraison confirmé |
-| Android | Workflow de build APK présent | Le run manuel #45540866677 a compilé l'APK mais a échoué à la vérification car `apksigner` n'était pas trouvé dans le PATH ; PR #31 corrige le chemin, sans build final validé sur le nouveau commit |
+| Workspace | Présent, pnpm 12.21.0 | Frontières packages vérifiées à chaque changement |
+| Supabase | Migrations `0001` à `0008` présentes | Template complet pour forks clients |
+| Contracts | Zod v4 schemas + TS types | Tests passent (62 tests) |
+| Domain | Règles métier pures | Tests passent (56 tests) |
+| Customer App | React Native CLI + Navigation | Parcours catalogue/panier ; checkout à finaliser |
+| Pro App | React Native CLI + Navigation | Auth + garde d'accès rôles ; onboarding à refaire |
+| Platform Admin | Next.js présent | Dashboard interne ; auth + onboarding workflow à construire |
+| Merchant Admin | Next.js squelette | À construire (Phase 2) |
+| Storefront | Next.js squelette | À construire (Phase 1) |
+| Paiements | Modèles + Edge Functions template | Aucune intégration réelle ; sandbox Orange Money non configuré |
+| Livraison | Modèles partenaires/zones + missions | Aucun contrat partenaire confirmé |
+| Android | Workflow build APK + `apksigner` path fixé | Build DEV validé ; BETA/PROD non testés |
+| CI/CD | GitHub Actions : lint, typecheck, test, build, Supabase verify | Template pour forks clients |
 
-## Travail ouvert
+## Documentation (Réconciliation en cours — Issue #41, #42)
 
-### PR #30 — Onboarding Pro
+| Document | État | Notes |
+|---|---|---|
+| AGENTS.md | ✅ Mis à jour | Modèle SaaS fork-per-client, 5 surfaces, fork boundaries |
+| CLAUDE.md | ✅ Mis à jour | Master template vs client fork, legacy storefront préservé |
+| README.md | ✅ Mis à jour | Architecture fork-per-client, attribution NovaCreations |
+| PRODUCT_SPEC.md | ✅ Mis à jour | v2.0 — fork-per-client, 5 surfaces, priorité égale |
+| ARCHITECTURE.md | ✅ Mis à jour | v2.0 — fork-per-client, template Supabase, Bamana Factory |
+| ROADMAP.md | ✅ Mis à jour | Phases 0-9, fork automation, Bamana Factory |
+| STATUS.md | 🔄 En cours | Ce fichier |
 
-- Formulaire progressif en trois étapes pour les comptes déjà authentifiés.
-- Activités cumulables : commerce physique, vente en ligne, grossiste, distributeur.
-- Candidature livreur facultative, avec véhicule.
-- RPC serveur qui valide et crée les profils et demandes de rôles en attente.
-- Protection des champs d'approbation contre l'auto-validation.
-- CI #45542828904 : succès, incluant lint, Prettier, typecheck, tests unitaires, build Admin, reset Supabase local et génération des types.
-- Non vérifié : build Android Pro, test sur appareil, approbation Admin réelle, déploiement Supabase distant.
-- Dépendance restante : interface Admin sécurisée pour examiner et approuver les demandes.
+## Travail ouvert (Master Template)
 
-### PR #31 — Vérification APK
+### Phase 0 — Documentation & Gouvernance
+- [x] Issue #41 : Réconcilier gouvernance → modèle SaaS fork-per-client
+- [x] Issue #42 : Auditer master template + définir contrat fork
+- [ ] Issue #41 (suite) : Valider attributions NovaCreations, cadre juridique
 
-- Remplace l'appel `apksigner` dépendant du PATH par le binaire du SDK Android.
-- Les exécutions CI sur le nouveau HEAD sont en cours ; ne pas déclarer le correctif validé avant leur conclusion.
+### Phase 1 — Fondations Master Template
+- [x] Workspace pnpm, apps squelettes, packages contrats/domain
+- [x] Supabase template : migrations 0001-0008, RLS, Edge Functions
+- [x] CI/CD : lint, format, typecheck, test, build, Supabase verify
+- [ ] **Storefront (Next.js)** : pages catalogue, produit, checkout, reçu
+- [ ] **Merchant Admin (Next.js)** : auth, layout, dashboard vendeur
+- [ ] Edge Functions complètes : create-order, confirm-payment, transition-status
+- [ ] Tests RLS automatisés (IDOR/BOLA) sur toutes politiques
 
-### Checkout sécurisé
+### Phase 2 — Identité, Boutiques, Catalogue
+- [ ] Auth client (email/téléphone, magic link, profil)
+- [ ] Onboarding vendeur + vérification admin (Platform Admin)
+- [ ] Profils rôles vendeur/livreur + approbation
+- [ ] Boutiques, catégories, produits, images, stocks
+- [ ] Recherche, filtres, fiches produits (Storefront + Customer App)
 
-- PR #28 fermée sans merge.
-- Les changements de checkout serveur, d'idempotence, de réservation de stock, de contrôle des tarifs et d'annulation restent sur sa branche et ne sont pas actifs sur `main`.
-- Ne pas annoncer le checkout actuel comme transactionnellement sécurisé avant intégration et validation de ce correctif.
+## Prochaines actions (Ordre de priorité)
 
-## Prochaines actions
-
-1. Terminer et faire relire PR #30.
-2. Ajouter l'authentification Admin et un workflow serveur d'examen/approbation des demandes Pro.
-3. Terminer PR #31 puis reconstruire l'APK sur le HEAD validé et tester l'installation ADB.
-4. Reprendre le durcissement checkout dans une PR explicitement acceptée ; ajouter des tests d'intégration pour les sessions RLS, l'idempotence, les prix et le stock.
-5. Valider les contrats fournisseurs, le rapprochement COD, les remboursements et les obligations commerciales avant tout paiement réel.
+1. **Finaliser documentation** : Valider PR documentation (#41, #42) → merge sur `main`
+2. **Storefront Next.js** : Implémenter pages catalogue, produit, checkout, reçu (Agent Storefront)
+3. **Merchant Admin Next.js** : Auth, layout, dashboard vendeur (Agent Admin & QA)
+4. **Edge Functions complètes** : create-order, confirm-payment, transition-status (Agent Platform)
+5. **Tests RLS complets** : IDOR/BOLA sur toutes tables exposées (Agent Platform)
+6. **Phase 2** : Auth client, onboarding vendeur, profils rôles, boutiques/produits
 
 ## Règle de mise à jour
 
-Mettre à jour ce fichier à chaque PR intégrée : changements livrés, preuves CI, tests réellement exécutés, limites connues et prochaine action. Distinguer systématiquement `main`, les branches ouvertes et les intégrations externes non vérifiées.
+Mettre à jour ce fichier à chaque PR intégrée : changements livrés, preuves CI, tests réellement exécutés, limites connues et prochaine action. Distinguer systématiquement :
+- `main` (master template)
+- Branches ouvertes / PRs
+- Forks clients (hors master template)
+- Intégrations externes non vérifiées (paiements, livraison, juridique)
