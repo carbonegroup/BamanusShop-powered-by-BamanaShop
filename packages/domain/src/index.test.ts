@@ -434,3 +434,64 @@ describe("Order State Machine", () => {
     expect(statuses).not.toContain("cancelled");
   });
 });
+
+describe("Transaction engine calculations", () => {
+  it("calculatePaymentFee uses integer math and caps at 5000", () => {
+    // 1.5% of 100000 = 1500
+    expect(calculatePaymentFee("orange_money" as any, 100000 as any)).toBe(1500);
+    // cap at 5000
+    expect(calculatePaymentFee("orange_money" as any, 1000000 as any)).toBe(5000);
+    // cod -> 0
+    expect(calculatePaymentFee("cod" as any, 100000 as any)).toBe(0);
+  });
+
+  it("calculatePaymentFee matches server ROUND(amount * 0.015)", () => {
+    // 1.5% of 333333 = 4999.995 -> 5000
+    expect(calculatePaymentFee("orange_money" as any, 333333 as any)).toBe(5000);
+    // 1.5% of 100 = 1.5 -> 2 (round half up)
+    expect(calculatePaymentFee("orange_money" as any, 100 as any)).toBe(2);
+  });
+
+  it("calculateCommission rounds to nearest GNF", () => {
+    expect(calculateCommission(100000 as any, 1000)).toBe(10000); // 10%
+    expect(calculateCommission(33333 as any, 1000)).toBe(3333); // 10%
+  });
+
+  it("reserveStock refuses when insufficient", () => {
+    const product = { id: "p1" } as any;
+    const movements = [{ productId: "p1", quantityDelta: 5 }];
+    const result = reserveStock(product, 10, movements);
+    expect(result.success).toBe(false);
+    expect(result.newStock).toBe(5);
+  });
+
+  it("reserveStock succeeds and decrements", () => {
+    const product = { id: "p1" } as any;
+    const movements = [{ productId: "p1", quantityDelta: 10 }];
+    const result = reserveStock(product, 3, movements);
+    expect(result.success).toBe(true);
+    expect(result.newStock).toBe(7);
+  });
+
+  it("calculateOrderTotals produces non-negative sellerPayable for typical order", () => {
+    const items = [{ unitPrice: 10000, quantity: 2 }];
+    const store = { id: "store-1", commission_rate_bps: 1000 } as any;
+    const partner = {
+      base_fee_gnf: 5000,
+      per_km_fee_gnf: 1000,
+      cod_handling_fee_gnf: 2000,
+    } as any;
+    const totals = calculateOrderTotals({
+      items: items as any,
+      store,
+      partner,
+      distanceKm: null,
+      paymentMethod: "cod" as any,
+      commissionRules: [],
+      categoryId: "cat-1",
+    });
+    expect(totals.subtotal).toBe(20000);
+    expect(totals.total).toBe(20000 + 7000 + 0); // subtotal + delivery (5000+2000) + payment fee (0)
+    expect(totals.sellerPayable).toBe(20000 - 2000 - 5000); // subtotal - commission(10%) - courierCost(base)
+  });
+});
