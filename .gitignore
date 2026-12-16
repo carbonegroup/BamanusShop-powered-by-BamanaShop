@@ -66,3 +66,6 @@ pnpm-store
 *.pem
 .vercel
 .netlify
+
+# Bamana Factory local state (never commit)
+.bamana-factory
