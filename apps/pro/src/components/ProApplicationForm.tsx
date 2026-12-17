@@ -14,6 +14,7 @@ import {
   type ProBusinessActivity,
   type ProVehicleType,
 } from "@/utils/proApplication";
+import { appName, brandColors, client } from "@/config/client";
 
 const activityOptions: Array<{
   value: ProBusinessActivity;
@@ -220,7 +221,9 @@ export function ProApplicationForm({
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.card}>
-        <Text style={styles.eyebrow}>BAMANASHOP PRO · CANDIDATURE</Text>
+        <Text style={styles.eyebrow}>
+          {appName.toUpperCase()} · CANDIDATURE
+        </Text>
         <Text style={styles.title}>Votre activité professionnelle</Text>
         <Text style={styles.subtitle}>Étape {step} sur 3</Text>
         <View style={styles.progressTrack}>
@@ -301,7 +304,7 @@ export function ProApplicationForm({
               <View style={styles.optionText}>
                 <Text style={styles.optionTitle}>Livreur</Text>
                 <Text style={styles.optionDetail}>
-                  Effectuer des livraisons pour BamanaShop
+                  Effectuer des livraisons pour {client.name}
                 </Text>
               </View>
             </Pressable>
@@ -465,7 +468,7 @@ export function ProApplicationForm({
             <Text style={styles.sectionTitle}>Vérification de la demande</Text>
             <Text style={styles.helper}>
               Vérifiez vos informations avant l'envoi. Votre accès restera en
-              attente jusqu'à validation par l'équipe BamanaShop.
+              attente jusqu'à validation par l'équipe {client.name}.
             </Text>
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Nom</Text>
@@ -568,7 +571,7 @@ const styles = StyleSheet.create({
     padding: 22,
   },
   eyebrow: {
-    color: "#2563EB",
+    color: brandColors.primary,
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 1.1,
@@ -584,7 +587,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginBottom: 20,
   },
-  progressFill: { height: 5, backgroundColor: "#2563EB", borderRadius: 5 },
+  progressFill: { height: 5, backgroundColor: brandColors.primary, borderRadius: 5 },
   sectionTitle: {
     color: "#0F172A",
     fontSize: 16,
@@ -615,7 +618,7 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 8,
   },
-  optionSelected: { borderColor: "#2563EB", backgroundColor: "#EFF6FF" },
+  optionSelected: { borderColor: brandColors.primary, backgroundColor: "#EFF6FF" },
   checkbox: {
     width: 22,
     height: 22,
@@ -626,7 +629,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 12,
   },
-  checkboxSelected: { backgroundColor: "#2563EB", borderColor: "#2563EB" },
+  checkboxSelected: {
+    backgroundColor: brandColors.primary,
+    borderColor: brandColors.primary,
+  },
   checkmark: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   optionText: { flex: 1 },
   optionTitle: { color: "#0F172A", fontSize: 14, fontWeight: "700" },
@@ -639,9 +645,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
   },
-  chipSelected: { borderColor: "#2563EB", backgroundColor: "#EFF6FF" },
+  chipSelected: { borderColor: brandColors.primary, backgroundColor: "#EFF6FF" },
   chipText: { color: "#475569", fontSize: 13, fontWeight: "600" },
-  chipTextSelected: { color: "#1D4ED8" },
+  chipTextSelected: { color: brandColors.primary },
   summaryRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -672,7 +678,7 @@ const styles = StyleSheet.create({
     minHeight: 46,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#2563EB",
+    backgroundColor: brandColors.primary,
     borderRadius: 9,
     paddingHorizontal: 12,
     paddingVertical: 10,

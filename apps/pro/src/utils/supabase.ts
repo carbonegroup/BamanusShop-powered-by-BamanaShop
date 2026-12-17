@@ -1,6 +1,7 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import Config from "react-native-config";
 import * as Keychain from "react-native-keychain";
+import { appConfig } from "@/config/client";
 
 const supabaseUrl = Config.SUPABASE_URL?.trim() ?? "";
 const supabaseAnonKey = Config.SUPABASE_ANON_KEY?.trim() ?? "";
@@ -12,7 +13,7 @@ if (!isSupabaseConfigured) {
   );
 }
 
-const keychainService = (key: string) => `com.bamanashop.supabase.${key}`;
+const keychainService = (key: string) => `${appConfig.bundleId}.supabase.${key}`;
 
 const secureStorage = {
   getItem: async (key: string): Promise<string | null> => {

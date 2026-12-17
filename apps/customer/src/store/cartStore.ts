@@ -1,5 +1,5 @@
 /**
- * BamanaShop — Cart Store
+ * Bamanus Shop — Cart Store
  * Global cart state with persistence
  */
 
@@ -7,6 +7,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Product } from "@bamanashop/contracts";
+import { client } from "@/config/client";
 
 interface CartItem {
   product: Product;
@@ -83,7 +84,7 @@ export const useCartStore = create<CartState>()(
       },
     }),
     {
-      name: "bamanashop-cart",
+      name: `${client.id}-cart`,
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({ items: state.items }),
     },

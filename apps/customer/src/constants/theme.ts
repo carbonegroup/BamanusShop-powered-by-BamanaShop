@@ -1,5 +1,5 @@
 /**
- * BamanaShop — Theme Configuration
+ * Bamanus Shop — Theme Configuration
  * Centralized design tokens for consistent styling
  */
 

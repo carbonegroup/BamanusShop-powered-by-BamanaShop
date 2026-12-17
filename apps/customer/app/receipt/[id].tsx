@@ -26,6 +26,7 @@ import {
 import { ReceiptQr } from "@/features/receipts/ReceiptQr";
 import { SemanticColors } from "@/constants/colors";
 import { BorderRadius, FontSize, FontWeight, Spacing } from "@/constants/theme";
+import { appName, client } from "@/config/client";
 
 export default function ReceiptDetailScreen() {
   const router = useRouter();
@@ -65,13 +66,13 @@ export default function ReceiptDetailScreen() {
     if (!receipt) return;
     const code = normalizeReceiptCode(receipt.receipt_code ?? "");
     const lines = [
-      "BamanaShop — Reçu",
+      `${client.name} — Reçu`,
       `Commande #${receipt.order_id.slice(0, 8).toUpperCase()}`,
       receipt.store?.name ? `Boutique : ${receipt.store.name}` : null,
       `Total : ${formatGnf(receipt.total_gnf as GnfAmount)}`,
       `Statut : ${paymentStatusLabel(receipt.payment_status)}`,
       code ? `Code de vérification : ${code}` : null,
-      "Vérifiable dans l'application BamanaShop, rubrique Scanner un reçu.",
+      `Vérifiable dans l'application ${client.name}, rubrique Scanner un reçu.`,
     ].filter(Boolean);
 
     await Share.share({ message: lines.join("\n") });
@@ -152,7 +153,7 @@ export default function ReceiptDetailScreen() {
           </View>
           <View style={styles.storeBody}>
             <Text style={styles.storeName}>
-              {receipt.store?.name ?? "BamanaShop"}
+              {receipt.store?.name ?? client.name}
             </Text>
             <Text style={styles.storeMeta}>
               {receipt.store?.commune ?? "Conakry"} ·{" "}
@@ -294,7 +295,7 @@ export default function ReceiptDetailScreen() {
 
         <Text style={styles.legal}>
           Ce reçu est vérifiable par son code. Toute modification du montant ou
-          du code est détectée par le serveur BamanaShop.
+          du code est détectée par le serveur {client.name}.
         </Text>
       </View>
 
