@@ -1,4 +1,4 @@
-name: BamanaShop
+name: Client mobile delivery
 
 on:
   workflow_run:
@@ -115,7 +115,7 @@ jobs:
             test -n "$KEYSTORE_PASSWORD"
             test -n "$KEY_ALIAS"
             test -n "$KEY_PASSWORD"
-            KEYSTORE_FILE="$RUNNER_TEMP/bamanashop-upload.jks"
+            KEYSTORE_FILE="$RUNNER_TEMP/client-upload.jks"
             printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
             {
               echo "BAMANASHOP_KEYSTORE_FILE=$KEYSTORE_FILE"
@@ -130,7 +130,7 @@ jobs:
                 echo "::warning::Persistent Android signing is not configured; the DEV APK will use the Android debug key."
                 ;;
               beta|production)
-                echo "::error::BETA and PRODUCTION APKs require the persistent BamanaShop Android keystore."
+                echo "::error::BETA and PRODUCTION APKs require the persistent client Android keystore."
                 exit 1
                 ;;
               *)
@@ -168,10 +168,13 @@ jobs:
           esac
 
           case "$APPLICATION" in
-            customer) APPLICATION_ID="com.bamanashop.customer" ;;
-            pro) APPLICATION_ID="com.bamanashop.pro" ;;
+            customer|pro) ;;
             *) echo "::error::Unsupported application: $APPLICATION"; exit 1 ;;
           esac
+
+          APPLICATION_ID="$(node -e "const c=require('./config/client.config.json'); process.stdout.write(c.apps[process.env.APPLICATION].bundleId)")"
+          CLIENT_ID="$(node -e "const c=require('./config/client.config.json'); process.stdout.write(c.client.id)")"
+          CLIENT_SLUG="$(node -e "const c=require('./config/client.config.json'); process.stdout.write(c.client.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,''))")"
 
           {
             echo "version_code=$VERSION_CODE"
@@ -179,6 +182,8 @@ jobs:
             echo "apk_path=$APK_PATH"
             echo "expected_debuggable=$EXPECTED_DEBUGGABLE"
             echo "application_id=$APPLICATION_ID"
+            echo "client_id=$CLIENT_ID"
+            echo "client_slug=$CLIENT_SLUG"
           } >> "$GITHUB_OUTPUT"
 
       - name: Build APK with the checked-in native Gradle project
@@ -193,8 +198,8 @@ jobs:
           for attempt in 1 2 3; do
             set +e
             ./gradlew --no-daemon --stacktrace "$GRADLE_TASK" \
-              "-PbamanashopVersionName=$APP_VERSION" \
-              "-PbamanashopVersionCode=$VERSION_CODE" 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+              "-PclientVersionName=$APP_VERSION" \
+              "-PclientVersionCode=$VERSION_CODE" 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
             build_status=${PIPESTATUS[0]}
             set -e
 
@@ -220,6 +225,8 @@ jobs:
           APK_PATH: apps/${{ matrix.application }}/android/${{ steps.config.outputs.apk_path }}
           EXPECTED_DEBUGGABLE: ${{ steps.config.outputs.expected_debuggable }}
           EXPECTED_APPLICATION_ID: ${{ steps.config.outputs.application_id }}
+          CLIENT_ID: ${{ steps.config.outputs.client_id }}
+          CLIENT_SLUG: ${{ steps.config.outputs.client_slug }}
         run: |
           set -euo pipefail
           test -s "$APK_PATH"
@@ -243,13 +250,13 @@ jobs:
           "$APKSIGNER" verify "$APK_PATH"
           unzip -t "$APK_PATH" >/dev/null
 
-          mkdir -p "$RUNNER_TEMP/bamanashop-apk"
-          cp "$APK_PATH" "$RUNNER_TEMP/bamanashop-apk/BamanaShop-$APPLICATION-$PROFILE-v$APP_VERSION.apk"
+          mkdir -p "$RUNNER_TEMP/client-apk"
+          cp "$APK_PATH" "$RUNNER_TEMP/client-apk/$CLIENT_SLUG-$APPLICATION-$PROFILE-v$APP_VERSION.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: bamanashop-${{ matrix.application }}-${{ inputs.profile || 'dev' }}-v${{ inputs.version || '1.0.0' }}-${{ github.run_number }}
-          path: ${{ runner.temp }}/bamanashop-apk/*.apk
+          name: ${{ steps.config.outputs.client_id }}-${{ matrix.application }}-${{ inputs.profile || 'dev' }}-v${{ inputs.version || '1.0.0' }}-${{ github.run_number }}
+          path: ${{ runner.temp }}/client-apk/*.apk
           if-no-files-found: error
           retention-days: 30
