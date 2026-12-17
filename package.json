@@ -22,6 +22,9 @@
     "supabase:db:pull": "pnpm --filter=@bamanashop/supabase db:pull",
     "verify:all": "pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run test && pnpm run build",
     "validate:png": "node scripts/validate-png-assets.js",
+    "validate:client-config": "node scripts/validate-client-config.mjs",
+    "sync:client-config": "node scripts/sync-client-config.mjs",
+    "check:client-config": "node scripts/sync-client-config.mjs --check",
     "build:customer:android": "pnpm --filter=@bamanashop/customer build:android:production",
     "build:pro:android": "pnpm --filter=@bamanashop/pro build:android:production"
   },
