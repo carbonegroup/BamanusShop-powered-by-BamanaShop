@@ -1,15 +1,15 @@
 {
   "project_info": {
     "project_number": "123456789",
-    "project_id": "bamanashop-dev",
-    "storage_bucket": "bamanashop-dev.appspot.com"
+    "project_id": "bamanus-demo",
+    "storage_bucket": "bamanus-demo.appspot.com"
   },
   "client": [
     {
       "client_info": {
         "mobilesdk_app_id": "1:123456789:android:123456789abcdef",
         "android_client_info": {
-          "package_name": "com.bamanashop.customer"
+          "package_name": "com.bamanus.customer"
         }
       },
       "oauth_client": [],

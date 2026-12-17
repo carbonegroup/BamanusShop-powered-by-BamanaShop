@@ -1,4 +1,4 @@
-package com.bamanashop.pro
+package com.bamanus.pro
 
 import android.app.Application
 import com.facebook.react.PackageList
