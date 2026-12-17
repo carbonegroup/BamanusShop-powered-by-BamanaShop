@@ -1,10 +1,11 @@
 /**
- * BamanaShop — API Client
+ * Bamanus Shop — API Client
  * Supabase-based API with fallback to mock data for development
  */
 
 import { createSupabaseClient, isSupabaseConfigured } from "@/utils/supabase";
 import type { Database } from "@/types/database";
+import { client } from "@/config/client";
 import type {
   Category,
   Product,
@@ -461,7 +462,7 @@ export async function fetchProductImages(productId: string): Promise<string[]> {
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const CART_STORAGE_KEY = "@bamanashop:cart";
+const CART_STORAGE_KEY = `@${client.id}:cart`;
 
 export interface CartItem {
   product: Product;

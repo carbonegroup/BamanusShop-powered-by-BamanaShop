@@ -1,14 +1,34 @@
 /**
- * BamanaShop — Design System Colors
- * Based on Madina Direct brand colors
+ * Bamanus Shop — Design System Colors
+ * Primary brand colors are derived from config/client.config.json.
  */
 
+import { brandColors } from "@/config/client";
+
+function mixWith(hex: string, target: string, weight: number): string {
+  const channels = (value: string) =>
+    [1, 3, 5].map((index) => parseInt(value.slice(index, index + 2), 16));
+  const [r1, g1, b1] = channels(hex);
+  const [r2, g2, b2] = channels(target);
+  const mix = (a: number, b: number) =>
+    Math.round(a + (b - a) * weight)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${mix(r1, r2)}${mix(g1, g2)}${mix(b1, b2)}`;
+}
+
+const brandPrimary = brandColors.primary;
+const brandPrimaryLight = mixWith(brandPrimary, "#FFFFFF", 0.2);
+const brandPrimaryDark = mixWith(brandPrimary, "#000000", 0.25);
+const brandPrimaryBackground = mixWith(brandPrimary, "#FFFFFF", 0.92);
+const brandPrimaryDisabled = mixWith(brandPrimary, "#FFFFFF", 0.55);
+
 export const Colors = {
-  // Primary brand colors (from Madina Direct: #E94D1C)
-  primary: "#E94D1C",
-  primaryLight: "#F97316",
-  primaryDark: "#C2410C",
-  primaryBackground: "#FEF7ED",
+  // Primary brand colors
+  primary: brandPrimary,
+  primaryLight: brandPrimaryLight,
+  primaryDark: brandPrimaryDark,
+  primaryBackground: brandPrimaryBackground,
   primaryOn: "#FFFFFF",
 
   // Neutral colors
@@ -50,27 +70,27 @@ export const Colors = {
   shadowDark: "rgba(0, 0, 0, 0.15)",
 
   // Tab bar
-  tabActive: "#E94D1C",
+  tabActive: brandPrimary,
   tabInactive: "#9E9E9E",
   tabBackground: "#FFFFFF",
 
   // Input states
   inputBackground: "#FFFFFF",
   inputBorder: "#E5E5E5",
-  inputBorderFocus: "#E94D1C",
+  inputBorderFocus: brandPrimary,
   inputPlaceholder: "#9E9E9E",
   inputError: "#DC2626",
   inputErrorBorder: "#FCA5A5",
 
   // Button states
-  buttonPrimary: "#E94D1C",
-  buttonPrimaryPressed: "#C2410C",
-  buttonPrimaryDisabled: "#FCA5A5",
+  buttonPrimary: brandPrimary,
+  buttonPrimaryPressed: brandPrimaryDark,
+  buttonPrimaryDisabled: brandPrimaryDisabled,
   buttonSecondary: "#FFFFFF",
-  buttonSecondaryBorder: "#E94D1C",
-  buttonSecondaryText: "#E94D1C",
+  buttonSecondaryBorder: brandPrimary,
+  buttonSecondaryText: brandPrimary,
   buttonTextOnPrimary: "#FFFFFF",
-  buttonTextOnSecondary: "#E94D1C",
+  buttonTextOnSecondary: brandPrimary,
 
   // Card
   cardBackground: "#FFFFFF",
@@ -78,7 +98,7 @@ export const Colors = {
   cardShadow: "rgba(0, 0, 0, 0.05)",
 
   // Badge
-  badgePrimary: "#E94D1C",
+  badgePrimary: brandPrimary,
   badgeSuccess: "#16A34A",
   badgeWarning: "#D97706",
   badgeInfo: "#2563EB",

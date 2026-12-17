@@ -15,6 +15,7 @@ import { useRouter } from "@/navigation/compat";
 import { launchImageLibrary } from "react-native-image-picker";
 import { useAuthStore } from "@/store/authStore";
 import { SemanticColors } from "@/constants/colors";
+import { appConfig, appName } from "@/config/client";
 import {
   BorderRadius,
   Spacing,
@@ -335,7 +336,9 @@ export default function ProfileScreen() {
         <Text style={styles.signOutText}>Se déconnecter</Text>
       </TouchableOpacity>
 
-      <Text style={styles.versionText}>BamanaShop v1.0.0</Text>
+      <Text style={styles.versionText}>
+        {appName} v{appConfig.version}
+      </Text>
     </ScrollView>
   );
 }

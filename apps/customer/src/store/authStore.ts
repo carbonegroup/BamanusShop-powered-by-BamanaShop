@@ -1,5 +1,5 @@
 /**
- * BamanaShop — Auth Store
+ * Bamanus Shop — Auth Store
  * Phone-based OTP authentication (matching Madina Direct)
  * with biometric support
  */
@@ -7,6 +7,7 @@
 import { create } from "zustand";
 import { createSupabaseClient } from "@/utils/supabase";
 import { Profile, UserRole, PhoneE164 } from "@bamanashop/contracts";
+import { client } from "@/config/client";
 import ReactNativeBiometrics from "react-native-biometrics";
 import {
   resolveProfileRpcPayload,
@@ -222,7 +223,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const sensor = await biometrics.isSensorAvailable();
       if (!sensor.available) return false;
       const result = await biometrics.simplePrompt({
-        promptMessage: "Authentifiez-vous pour accéder à BamanaShop",
+        promptMessage: `Authentifiez-vous pour accéder à ${client.name}`,
         cancelButtonText: "Annuler",
       });
       return result.success;

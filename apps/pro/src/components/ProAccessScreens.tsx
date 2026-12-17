@@ -11,6 +11,7 @@ import { useAuthStore } from "@/store/authStore";
 import { ProApplicationForm } from "@/components/ProApplicationForm";
 import type { ProApplicationDraft } from "@/utils/proApplication";
 import type { RoleStatus, UserRole } from "@bamanashop/contracts";
+import { appName, brandColors, client } from "@/config/client";
 
 type ProRole = Extract<UserRole, "seller" | "courier">;
 
@@ -30,7 +31,7 @@ export function BackendUnavailableScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.eyebrow}>BAMANASHOP PRO</Text>
+        <Text style={styles.eyebrow}>{appName.toUpperCase()}</Text>
         <Text style={styles.title}>Service indisponible</Text>
         <Text style={styles.body}>
           L'application n'est pas reliée à un projet Supabase. Les espaces
@@ -58,10 +59,10 @@ export function SignInScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.eyebrow}>BAMANASHOP PRO</Text>
+        <Text style={styles.eyebrow}>{appName.toUpperCase()}</Text>
         <Text style={styles.title}>Connexion professionnelle</Text>
         <Text style={styles.body}>
-          Connectez-vous avec votre compte BamanaShop. Vous pourrez ensuite
+          Connectez-vous avec votre compte {client.name}. Vous pourrez ensuite
           demander un accès vendeur, grossiste, distributeur ou livreur.
         </Text>
 
@@ -211,7 +212,7 @@ export function AccessReviewScreen({
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.eyebrow}>BAMANASHOP PRO</Text>
+        <Text style={styles.eyebrow}>{appName.toUpperCase()}</Text>
         <Text style={styles.title}>Accès non disponible</Text>
         <Text style={styles.body}>
           {profileError
@@ -321,7 +322,7 @@ export function RolePickerScreen({
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.eyebrow}>BAMANASHOP PRO</Text>
+        <Text style={styles.eyebrow}>{appName.toUpperCase()}</Text>
         <Text style={styles.title}>Choisissez votre espace</Text>
         <Text style={styles.body}>
           Les deux rôles sont approuvés pour {user?.email ?? "ce compte"}.
@@ -368,7 +369,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   eyebrow: {
-    color: "#2563EB",
+    color: brandColors.primary,
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 1.2,
@@ -411,7 +412,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     alignItems: "center",
-    backgroundColor: "#2563EB",
+    backgroundColor: brandColors.primary,
     borderRadius: 9,
     justifyContent: "center",
     marginTop: 16,

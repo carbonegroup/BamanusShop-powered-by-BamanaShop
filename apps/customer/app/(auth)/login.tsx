@@ -17,6 +17,7 @@ import { useRouter, useLocalSearchParams } from "@/navigation/compat";
 import { useAuthStore } from "@/store/authStore";
 import type { PhoneE164 } from "@bamanashop/contracts";
 import { SemanticColors } from "@/constants/colors";
+import { appName } from "@/config/client";
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -138,7 +139,7 @@ export default function LoginScreen() {
             size={60}
             color={SemanticColors.primaryAction}
           />
-          <Text style={styles.appName}>BamanaShop</Text>
+          <Text style={styles.appName}>{appName}</Text>
           <Text style={styles.appTagline}>Vos courses livrées chez vous</Text>
         </View>
 

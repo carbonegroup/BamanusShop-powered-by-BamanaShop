@@ -1,5 +1,5 @@
 /**
- * Format du reçu BamanaShop.
+ * Format du reçu Bamanus Shop.
  *
  * Le code seul (BS-XXXX-XXXX) est imprimé/lisible à voix haute.
  * Le QR contient un payload compact : BS1|<code>|<total_gnf>.

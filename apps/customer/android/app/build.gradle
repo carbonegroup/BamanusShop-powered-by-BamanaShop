@@ -1,3 +1,5 @@
+import groovy.json.JsonSlurper
+
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
@@ -11,8 +13,10 @@ apply from: project(":react-native-config").projectDir.getPath() + "/dotenv.grad
 
 def stableKeystoreFile = System.getenv("BAMANASHOP_KEYSTORE_FILE")
 def hasStableSigning = stableKeystoreFile != null && file(stableKeystoreFile).exists()
-def appVersionCode = (project.findProperty("bamanashopVersionCode") ?: "1").toInteger()
-def appVersionName = project.findProperty("bamanashopVersionName") ?: "1.0.0"
+def clientConfig = new JsonSlurper().parse(file("../../../../config/client.config.json"))
+def customerApp = clientConfig.apps.customer
+def appVersionCode = (project.findProperty("clientVersionCode") ?: "${customerApp.android.versionCode}").toInteger()
+def appVersionName = project.findProperty("clientVersionName") ?: customerApp.version
 
 react {
     root = file("../..")
@@ -24,7 +28,7 @@ react {
 }
 
 android {
-    namespace "com.bamanashop.customer"
+    namespace "com.bamanus.customer" // Literal required: React Native CLI parses namespace as a quoted string. Keep in sync with config/client.config.json (apps.customer.bundleId).
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
@@ -34,12 +38,12 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.bamanashop.customer"
+        applicationId "com.bamanus.customer" // Literal required: React Native CLI parses applicationId as a quoted string. Keep in sync with config/client.config.json (apps.customer.bundleId).
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode appVersionCode
         versionName appVersionName
-        resValue "string", "app_name", "BamanaShop"
+        resValue "string", "app_name", customerApp.name
     }
 
     signingConfigs {

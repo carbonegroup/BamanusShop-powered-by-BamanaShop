@@ -42,10 +42,19 @@ pnpm run build:packages
 
 Modifier uniquement la configuration client (jamais le cœur applicatif) :
 
-- Brand : nom, logo, couleurs (via `config/` et variables d'environnement).
-- Bundle IDs mobiles : `com.<client>.customer`, `com.<client>.pro`.
-- Domaines web : `boutique.<client>.gn`, `admin.<client>.gn`.
+- Brand : nom, logo, couleurs dans `config/client.config.json`.
+- Bundle IDs mobiles : `com.<client>.customer`, `com.<client>.pro` dans `apps.customer.bundleId` / `apps.pro.bundleId`.
+- Domaines web : `shop.<client>.gn`, `admin.<client>.gn`.
 - Feature flags : selon le contrat client.
+
+La configuration unique `config/client.config.json` est la source de vérité :
+
+- Les modules `apps/*/src/config/client.ts` sont générés (ne pas éditer à la main) :
+  `pnpm run sync:client-config` après toute modification de la configuration.
+- `pnpm run check:client-config` vérifie en CI que les modules générés sont à jour.
+- `pnpm run validate:client-config` valide la configuration contre le schéma partagé (après `pnpm run build:packages`).
+- Les projets Android (`apps/customer/android`, `apps/pro/android`) lisent directement `config/client.config.json` pour `namespace`, `applicationId`, `app_name` et la version.
+- Les logos/favicons web sont des assets statiques dans `apps/storefront/public/branding` et `apps/merchant-admin/public/branding` (identité de démonstration fictive pour Bamanus Shop).
 
 Ne pas modifier `packages/contracts` ni `packages/domain` sauf via PR upstream vers le master.
 

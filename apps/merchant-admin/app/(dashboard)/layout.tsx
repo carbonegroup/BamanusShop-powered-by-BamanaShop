@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { MerchantAuthGate } from "@/components/MerchantAuthGate";
+import { appConfig } from "@/config/client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -33,8 +35,17 @@ export default function DashboardLayout({
               className="flex items-center gap-2 font-bold text-xl"
               style={{ color: "var(--color-primary)" }}
             >
-              <span>🛍️</span>
-              {sidebarOpen && <span>Marchand</span>}
+              {sidebarOpen ? (
+                <Image
+                  src="/branding/logo-light.svg"
+                  alt={appConfig.name}
+                  width={140}
+                  height={38}
+                  className="h-8 w-auto"
+                />
+              ) : (
+                <span>{appConfig.name.charAt(0)}</span>
+              )}
             </Link>
           </div>
           <nav className="sidebar-nav">

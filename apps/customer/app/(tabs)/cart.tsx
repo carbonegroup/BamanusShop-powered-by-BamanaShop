@@ -28,6 +28,7 @@ import { GnfAmount, PaymentMethod } from "@bamanashop/contracts";
 import { createIdempotencyKey } from "@/features/payments/mobileMoney";
 import { formatGnf } from "@bamanashop/domain";
 import { SemanticColors } from "@/constants/colors";
+import { client } from "@/config/client";
 import { BorderRadius, Spacing, FontSize, FontWeight } from "@/constants/theme";
 
 export default function CartScreen() {
@@ -162,7 +163,7 @@ export default function CartScreen() {
       if (!isSupabaseConfigured) {
         Alert.alert(
           "Backend non configuré",
-          "Cette commande ne peut pas être créée : les variables d'environnement Supabase (SUPABASE_URL / SUPABASE_ANON_KEY) sont manquantes. BamanaShop ne simule aucun succès de commande sans backend réel.",
+          `Cette commande ne peut pas être créée : les variables d'environnement Supabase (SUPABASE_URL / SUPABASE_ANON_KEY) sont manquantes. ${client.name} ne simule aucun succès de commande sans backend réel.`,
         );
         return;
       }

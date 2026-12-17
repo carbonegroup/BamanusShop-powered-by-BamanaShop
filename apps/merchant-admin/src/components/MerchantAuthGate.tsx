@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { createSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
+import { client } from "@/config/client";
 
 type GateState = "loading" | "signed-out" | "denied" | "authorized" | "error";
 
@@ -132,7 +133,7 @@ export function MerchantAuthGate({ children }: { children: React.ReactNode }) {
           </h1>
           <p className="mt-2 text-sm leading-6 text-slate-600">
             {message ??
-              "Ce compte ne possède pas de rôle Vendeur approuvé. Contactez BamanaShop si cet accès est nécessaire."}
+              `Ce compte ne possède pas de rôle Vendeur approuvé. Contactez ${client.name} si cet accès est nécessaire.`}
           </p>
           <button
             type="button"

@@ -30,6 +30,7 @@ import {
   paymentStatusLabel,
 } from "@/features/receipts/display";
 import { SemanticColors } from "@/constants/colors";
+import { client } from "@/config/client";
 import { BorderRadius, FontSize, FontWeight, Spacing } from "@/constants/theme";
 
 /** Limite alignée sur l'Edge Function decode-receipt (8 Mo de base64). */
@@ -186,7 +187,7 @@ export default function ReceiptScanScreen() {
           size={52}
           color={SemanticColors.primaryAction}
         />
-        <Text style={styles.heroTitle}>Vérifier un reçu BamanaShop</Text>
+        <Text style={styles.heroTitle}>Vérifier un reçu {client.name}</Text>
         <Text style={styles.heroSubtitle}>
           Photographiez le QR du reçu, ou saisissez le code à 8 caractères
           affiché sous le QR.
@@ -272,7 +273,7 @@ export default function ReceiptScanScreen() {
           <View style={styles.resultRow}>
             <Text style={styles.resultLabel}>Boutique</Text>
             <Text style={styles.resultValue}>
-              {receipt.store?.name ?? "BamanaShop"}
+              {receipt.store?.name ?? client.name}
             </Text>
           </View>
           <View style={styles.resultRow}>
@@ -324,7 +325,7 @@ export default function ReceiptScanScreen() {
 
       <Text style={styles.footerNote}>
         Le QR et le code ne sont qu'un moyen de retrouver la commande. Seul le
-        serveur BamanaShop confirme l'authenticité et le montant du reçu.
+        serveur {client.name} confirme l'authenticité et le montant du reçu.
       </Text>
     </ScrollView>
   );

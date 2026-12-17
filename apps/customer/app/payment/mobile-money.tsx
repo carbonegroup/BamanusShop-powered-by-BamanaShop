@@ -27,6 +27,7 @@ import {
 } from "@/features/payments/mobileMoney";
 import { SemanticColors } from "@/constants/colors";
 import { BorderRadius, FontSize, FontWeight, Spacing } from "@/constants/theme";
+import { client } from "@/config/client";
 
 const POLL_INTERVAL_MS = 6_000;
 const POLL_MAX_MS = 5 * 60_000;
@@ -409,7 +410,7 @@ export default function MobileMoneyPaymentScreen() {
       ) : null}
 
       <Text style={styles.footerNote}>
-        Le statut est confirmé uniquement par le serveur BamanaShop après
+        Le statut est confirmé uniquement par le serveur {client.name} après
         réception du callback du prestataire. Fermer l'application ne valide
         jamais un paiement.
       </Text>

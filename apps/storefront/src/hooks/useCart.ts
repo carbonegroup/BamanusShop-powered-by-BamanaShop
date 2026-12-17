@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { client } from "@/config/client";
 
 export interface CartItem {
   productId: string;
@@ -9,7 +10,7 @@ export interface CartItem {
   quantity: number;
 }
 
-const STORAGE_KEY = "bamanashop:cart";
+const STORAGE_KEY = `${client.id}:cart`;
 
 function readCart(): CartItem[] {
   if (typeof window === "undefined") return [];

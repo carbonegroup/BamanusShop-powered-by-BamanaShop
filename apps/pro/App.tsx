@@ -18,6 +18,7 @@ import { isSupabaseConfigured } from "@/utils/supabase";
 import { getProAccessDecision } from "@/utils/proAccess";
 import type { ProRole } from "@/utils/proAccess";
 import { navigationRef } from "@/navigation/compat";
+import { brandColors } from "@/config/client";
 
 import SellerDashboardScreen from "./app/(seller)/dashboard";
 import CourierMissionsScreen from "./app/(courier)/missions";
@@ -31,7 +32,7 @@ function AppNavigator({ role }: { role: ProRole }) {
         key={role}
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: "#2563EB",
+          tabBarActiveTintColor: brandColors.primary,
           tabBarInactiveTintColor: "#94A3B8",
           tabBarStyle: {
             backgroundColor: "#FFFFFF",
@@ -108,7 +109,7 @@ export default function App() {
   if (access.kind === "loading") {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color={brandColors.primary} />
       </View>
     );
   }
