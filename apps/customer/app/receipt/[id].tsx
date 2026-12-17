@@ -26,7 +26,7 @@ import {
 import { ReceiptQr } from "@/features/receipts/ReceiptQr";
 import { SemanticColors } from "@/constants/colors";
 import { BorderRadius, FontSize, FontWeight, Spacing } from "@/constants/theme";
-import { appName, client } from "@/config/client";
+import { client } from "@/config/client";
 
 export default function ReceiptDetailScreen() {
   const router = useRouter();

@@ -587,7 +587,11 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginBottom: 20,
   },
-  progressFill: { height: 5, backgroundColor: brandColors.primary, borderRadius: 5 },
+  progressFill: {
+    height: 5,
+    backgroundColor: brandColors.primary,
+    borderRadius: 5,
+  },
   sectionTitle: {
     color: "#0F172A",
     fontSize: 16,
@@ -618,7 +622,10 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 8,
   },
-  optionSelected: { borderColor: brandColors.primary, backgroundColor: "#EFF6FF" },
+  optionSelected: {
+    borderColor: brandColors.primary,
+    backgroundColor: "#EFF6FF",
+  },
   checkbox: {
     width: 22,
     height: 22,
@@ -645,7 +652,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
   },
-  chipSelected: { borderColor: brandColors.primary, backgroundColor: "#EFF6FF" },
+  chipSelected: {
+    borderColor: brandColors.primary,
+    backgroundColor: "#EFF6FF",
+  },
   chipText: { color: "#475569", fontSize: 13, fontWeight: "600" },
   chipTextSelected: { color: brandColors.primary },
   summaryRow: {

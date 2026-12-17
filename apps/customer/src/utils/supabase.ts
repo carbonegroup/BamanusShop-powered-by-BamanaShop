@@ -20,7 +20,8 @@ if (!isSupabaseConfigured) {
   );
 }
 
-const keychainService = (key: string) => `${appConfig.bundleId}.supabase.${key}`;
+const keychainService = (key: string) =>
+  `${appConfig.bundleId}.supabase.${key}`;
 
 const secureStorage = {
   getItem: async (key: string): Promise<string | null> => {
