@@ -41,6 +41,12 @@ jobs:
       - name: Build shared packages
         run: pnpm run build:packages
 
+      - name: Validate client configuration
+        run: pnpm run validate:client-config
+
+      - name: Check generated client configuration
+        run: pnpm run check:client-config
+
       - name: Lint
         run: pnpm run lint
 
@@ -58,6 +64,12 @@ jobs:
 
       - name: Validate legacy storefront SEO
         run: node scripts/validate-seo.mjs
+
+      - name: Build Storefront
+        run: pnpm --filter=@bamanashop/storefront build
+
+      - name: Build Merchant Admin
+        run: pnpm --filter=@bamanashop/merchant-admin build
 
       - name: Build Admin
         run: pnpm --filter=@bamanashop/admin build
