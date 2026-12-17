@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { validateClientConfig } from "@bamanashop/contracts";
 import rawConfig from "../../../../config/client.config.json";
-import { appName, brandColors, client, clientConfig } from "@/config/client";
+import { appName, brandColors, client, clientConfig } from "../config/client";
 
 describe("client configuration", () => {
   it("matches the shared ClientConfig schema", () => {

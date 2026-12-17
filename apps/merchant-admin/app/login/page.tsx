@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
+import Image from "next/image";
 import { createSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
+import { appConfig, brandColors } from "@/config/client";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -49,8 +51,19 @@ export default function AdminLoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
       <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
         <div className="mb-7">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-600">
-            BamanaShop
+          <Image
+            src="/branding/logo-light.svg"
+            alt={appConfig.name}
+            width={168}
+            height={45}
+            className="h-9 w-auto"
+            priority
+          />
+          <p
+            className="mt-3 text-xs font-bold uppercase tracking-[0.16em]"
+            style={{ color: brandColors.primary }}
+          >
+            {appConfig.name}
           </p>
           <h1 className="mt-2 text-2xl font-bold text-slate-900">
             Connexion Marchand
@@ -82,7 +95,7 @@ export default function AdminLoginPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                placeholder="admin@bamanashop.gn"
+                placeholder="vous@exemple.gn"
               />
             </div>
             <div>
