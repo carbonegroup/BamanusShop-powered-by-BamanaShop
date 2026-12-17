@@ -28,7 +28,7 @@ react {
 }
 
 android {
-    namespace customerApp.bundleId
+    namespace "com.bamanus.customer" // Literal required: React Native CLI parses namespace as a quoted string. Keep in sync with config/client.config.json (apps.customer.bundleId).
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
@@ -38,7 +38,7 @@ android {
     }
 
     defaultConfig {
-        applicationId customerApp.bundleId
+        applicationId "com.bamanus.customer" // Literal required: React Native CLI parses applicationId as a quoted string. Keep in sync with config/client.config.json (apps.customer.bundleId).
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode appVersionCode

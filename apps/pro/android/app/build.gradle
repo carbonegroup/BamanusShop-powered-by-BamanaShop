@@ -28,7 +28,7 @@ react {
 }
 
 android {
-    namespace proApp.bundleId
+    namespace "com.bamanus.pro" // Literal required: React Native CLI parses namespace as a quoted string. Keep in sync with config/client.config.json (apps.pro.bundleId).
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
@@ -38,7 +38,7 @@ android {
     }
 
     defaultConfig {
-        applicationId proApp.bundleId
+        applicationId "com.bamanus.pro" // Literal required: React Native CLI parses applicationId as a quoted string. Keep in sync with config/client.config.json (apps.pro.bundleId).
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode appVersionCode
