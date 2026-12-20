@@ -74,7 +74,7 @@ export const clientConfig = {
     },
   },
   supabase: {
-    projectRef: "bamanusdemoproject01",
+    projectRef: "qsdjdsqhhvqeyrilscia",
     region: "eu-west-1",
     database: {
       poolSize: 20,
