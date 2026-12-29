@@ -13,7 +13,7 @@
     "lint": "pnpm run -r --filter=!@bamanashop/admin lint",
     "format:check": "pnpm run -r format:check",
     "typecheck": "pnpm run -r typecheck",
-    "test": "pnpm run -r test",
+    "test": "pnpm run build:packages && pnpm run -r test",
     "test:rls": "pnpm --filter=@bamanashop/supabase test:rls",
     "supabase:start": "pnpm --filter=@bamanashop/supabase start",
     "supabase:stop": "pnpm --filter=@bamanashop/supabase stop",

@@ -26,7 +26,7 @@ export default function ProductDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const id = params.id as string;
-  const { addItem } = useCartStore();
+  const { addItem, clearCart } = useCartStore();
   const [product, setProduct] = useState<Product | null>(null);
   const [images, setImages] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,7 +61,26 @@ export default function ProductDetailScreen() {
 
   const handleAddToCart = () => {
     if (!product) return;
-    addItem(product, quantity);
+    if (!addItem(product, quantity)) {
+      // Single-seller checkout: never mix two stores in one cart.
+      Alert.alert(
+        "Autre boutique",
+        "Votre panier contient déjà des produits d'une autre boutique. Une commande ne peut concerner qu'une seule boutique.",
+        [
+          { text: "Garder mon panier", style: "cancel" },
+          {
+            text: "Vider et ajouter",
+            style: "destructive",
+            onPress: () => {
+              clearCart();
+              addItem(product, quantity);
+              router.push("/(tabs)/cart");
+            },
+          },
+        ],
+      );
+      return;
+    }
     Alert.alert(
       "Ajouté au panier",
       `${product.name} x${quantity} ajouté à votre panier`,

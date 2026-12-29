@@ -43,7 +43,8 @@ Each client gets their own independent application by forking this master templa
 # Install dependencies
 pnpm install
 
-# Run quality checks
+# Run quality checks (pnpm test builds the shared packages first,
+# so it also works from a clean clone)
 pnpm run lint
 pnpm run format:check
 pnpm run typecheck
@@ -57,7 +58,7 @@ pnpm supabase:start
 
 # Run individual apps
 pnpm --filter=@bamanashop/admin dev       # Platform Admin
-pnpm --filter=@bamanashop/merchant-admin dev  # Merchant Admin (when available)
+pnpm --filter=@bamanashop/merchant-admin dev  # Merchant Admin
 pnpm --filter=@bamanashop/customer dev    # Customer mobile app
 pnpm --filter=@bamanashop/pro dev         # Pro mobile app
 ```
