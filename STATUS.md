@@ -1,12 +1,12 @@
 # BamanaShop — État du projet
 
-Mise à jour : 16 décembre 2026
+Mise à jour : 29 décembre 2026 (revue 3 cycles, branche review-3-cycles-2026-12-29)
 
 ## Références vérifiées
 
-- Dépôt : `sudomarc/BamanaShop`
+- Dépôt : `carbonegroup/BamanusShop-powered-by-BamanaShop` (fork client Bamanus du master `sudomarc/BamanaShop`)
 - Branche principale : `main`
-- HEAD de `main` vérifié : `96038cc` (merge PR #40 + documentation reconciliation)
+- HEAD de `main` vérifié : `8b05c42` (merge PR #13, lien Supabase Bamanus). PR #12 (crash démarrage Galaxy A17) : draft ouverte, retest sur appareil toujours en attente.
 - Monorepo pnpm présent : `apps/customer`, `apps/pro`, `apps/admin`, `apps/merchant-admin`, `apps/storefront`, `packages/contracts`, `packages/domain`, `supabase`.
 - PR #40 (Dependabot updates) : **MERGED** — CI passing avec pnpm minimumReleaseAge policy
 - PR #29 (garde d'accès Pro selon rôles approuvés) : intégrée à `main`
@@ -15,14 +15,14 @@ Mise à jour : 16 décembre 2026
 - PR #28 (checkout serveur) : fermée sans merge ; changements non intégrés
 - **Documentation réconciliée** (PR en cours) : AGENTS.md, CLAUDE.md, README.md, PRODUCT_SPEC.md, ARCHITECTURE.md, ROADMAP.md alignés sur modèle SaaS fork-per-client
 
-## État de `main` (Master Template)
+## État de `main` (fork Bamanus, hérité du master template)
 
 | Domaine | État vérifié | Limite actuelle |
 |---|---|---|
 | Workspace | Présent, pnpm 12.21.0 | Frontières packages vérifiées à chaque changement |
-| Supabase | Migrations `0001` à `0008` présentes | Template complet pour forks clients |
+| Supabase | Migrations `0001` à `0009` versionnées | `0010`-`0012` affirmées appliquées mais NON versionnées/vérifiées : à exporter depuis la base, jamais réinventer (voir docs/BAMANUS_SUPABASE_STATUS.md) |
 | Contracts | Zod v4 schemas + TS types | Tests passent (62 tests) |
-| Domain | Règles métier pures | Tests passent (56 tests) |
+| Domain | Règles métier pures | Tests passent (68 tests) |
 | Customer App | React Native CLI + Navigation | Parcours catalogue/panier ; checkout à finaliser |
 | Pro App | React Native CLI + Navigation | Auth + garde d'accès rôles ; onboarding à refaire |
 | Platform Admin | Next.js présent | Dashboard interne ; auth + onboarding workflow à construire |
